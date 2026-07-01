@@ -1,0 +1,277 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Ik ben muzikant - brand design tokens.
+  Sourced from ikbenmuzikant.nl:
+    coral  #fe6f61  (Youzify scheme color / primary CTA)
+    aqua   #8feaef  (header & accent backgrounds)
+    blue   #2781b3  (links / navigation)
+*/
+:root {
+  --radius: 0.75rem;
+
+  --background: #ffffff;
+  --foreground: #16242b;
+
+  --card: #ffffff;
+  --card-foreground: #16242b;
+
+  --popover: #ffffff;
+  --popover-foreground: #16242b;
+
+  --primary: #fe6f61;
+  --primary-foreground: #ffffff;
+
+  --secondary: #eef7f8;
+  --secondary-foreground: #1f5f70;
+
+  --muted: #f2f6f7;
+  --muted-foreground: #5f7681;
+
+  --accent: #8feaef;
+  --accent-foreground: #0c454d;
+
+  --brand-blue: #2781b3;
+
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  --border: #e3ebed;
+  --input: #e3ebed;
+  --ring: #fe6f61;
+
+  --chart-1: #fe6f61;
+  --chart-2: #8feaef;
+  --chart-3: #2781b3;
+  --chart-4: #fcb900;
+  --chart-5: #34c79a;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #16242b;
+  --sidebar-primary: #fe6f61;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef7f8;
+  --sidebar-accent-foreground: #1f5f70;
+  --sidebar-border: #e3ebed;
+  --sidebar-ring: #fe6f61;
+}
+
+.dark {
+  --background: #0f1c22;
+  --foreground: #e9f1f2;
+
+  --card: #14242b;
+  --card-foreground: #e9f1f2;
+
+  --popover: #14242b;
+  --popover-foreground: #e9f1f2;
+
+  --primary: #ff7d70;
+  --primary-foreground: #2a0c08;
+
+  --secondary: #1c2f37;
+  --secondary-foreground: #d6eef1;
+
+  --muted: #1a2a31;
+  --muted-foreground: #93acb4;
+
+  --accent: #2a7d86;
+  --accent-foreground: #d9f7fa;
+
+  --brand-blue: #4aa6d6;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: #ff7d70;
+
+  --chart-1: #ff7d70;
+  --chart-2: #8feaef;
+  --chart-3: #4aa6d6;
+  --chart-4: #fcb900;
+  --chart-5: #34c79a;
+
+  --sidebar: #14242b;
+  --sidebar-foreground: #e9f1f2;
+  --sidebar-primary: #ff7d70;
+  --sidebar-primary-foreground: #2a0c08;
+  --sidebar-accent: #1c2f37;
+  --sidebar-accent-foreground: #d6eef1;
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: #ff7d70;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-brand-blue: var(--brand-blue);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), var(--font-geist-sans), sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+    outline-color: color-mix(in oklch, var(--ring) 50%, transparent);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+@keyframes sound-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-sound-bar {
+  animation: sound-bar ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+
+@keyframes float-note {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translateY(-24px) rotate(12deg);
+    opacity: 0.35;
+  }
+}
+
+.animate-float-note {
+  animation: float-note ease-in-out infinite;
+}
+
+@keyframes wave-line {
+  0%, 100% {
+    d: path("M0,20 Q50,5 100,20 T200,20");
+  }
+  50% {
+    d: path("M0,20 Q50,35 100,20 T200,20");
+  }
+}
+
+.studio-home {
+  --studio-bg: #fafcfd;
+  --studio-bg-alt: #f0f5f7;
+  --studio-fg: #16242b;
+  --studio-muted: rgb(22 36 43 / 0.55);
+  --studio-subtle: rgb(22 36 43 / 0.4);
+  --studio-faint: rgb(22 36 43 / 0.25);
+  --studio-border: rgb(22 36 43 / 0.08);
+  --studio-border-strong: rgb(22 36 43 / 0.15);
+  --studio-surface: rgb(255 255 255 / 0.85);
+  --studio-surface-hover: rgb(255 255 255 / 0.95);
+  --studio-glass: rgb(255 255 255 / 0.7);
+  --studio-dot: rgb(22 36 43 / 0.06);
+  --studio-avatar-ring: #fafcfd;
+  --studio-step-num: rgb(22 36 43 / 0.08);
+  --studio-input-placeholder: rgb(22 36 43 / 0.4);
+  --studio-cta-from: rgb(254 111 97 / 0.12);
+  --studio-cta-via: #eef7f8;
+  --studio-cta-to: #fafcfd;
+  --studio-card-shadow: 0 8px 40px rgb(254 111 97 / 0.1);
+  --studio-pill-text: rgb(22 36 43 / 0.65);
+  --studio-pill-active-text: #16242b;
+  --studio-outline-btn: rgb(22 36 43 / 0.15);
+  --studio-wizard-inactive: rgb(22 36 43 / 0.1);
+
+  background-color: var(--studio-bg);
+  color: var(--studio-fg);
+}
+
+.dark .studio-home {
+  --studio-bg: #0a1218;
+  --studio-bg-alt: #0d161c;
+  --studio-fg: #e9f1f2;
+  --studio-muted: rgb(233 241 242 / 0.5);
+  --studio-subtle: rgb(233 241 242 / 0.4);
+  --studio-faint: rgb(233 241 242 / 0.25);
+  --studio-border: rgb(255 255 255 / 0.08);
+  --studio-border-strong: rgb(255 255 255 / 0.15);
+  --studio-surface: rgb(255 255 255 / 0.03);
+  --studio-surface-hover: rgb(255 255 255 / 0.06);
+  --studio-glass: rgb(255 255 255 / 0.05);
+  --studio-dot: rgb(255 255 255 / 0.03);
+  --studio-avatar-ring: #0a1218;
+  --studio-step-num: rgb(255 255 255 / 0.1);
+  --studio-input-placeholder: rgb(255 255 255 / 0.4);
+  --studio-cta-from: rgb(254 111 97 / 0.2);
+  --studio-cta-via: #1a2830;
+  --studio-cta-to: #0a1218;
+  --studio-card-shadow: 0 8px 40px rgb(254 111 97 / 0.12);
+  --studio-pill-text: rgb(233 241 242 / 0.7);
+  --studio-pill-active-text: #ffffff;
+  --studio-outline-btn: rgb(255 255 255 / 0.15);
+  --studio-wizard-inactive: rgb(255 255 255 / 0.1);
+}

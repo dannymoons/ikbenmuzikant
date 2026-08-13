@@ -18,16 +18,14 @@
   "d1_databases": [
     {
       "binding": "D1",
-      // Replace DATABASE_ID with the output of: pnpm wrangler d1 create ikbenmuzikant
-      "database_id": "DATABASE_ID",
       "database_name": "ikbenmuzikant",
+      "database_id": "00c459a3-19e9-489d-8229-fd4bfb18ff93",
       "remote": true
     }
   ],
   "r2_buckets": [
     {
       "binding": "R2",
-      // Create with: pnpm wrangler r2 bucket create ikbenmuzikant-media
       "bucket_name": "ikbenmuzikant-media"
     }
   ]

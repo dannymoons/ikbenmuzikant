@@ -2,6 +2,8 @@ import type { CollectionConfig } from "payload";
 
 import { anyone, isAdmin, isAdminOrSelf, isAdminFieldLevel } from "@/access";
 
+const BASE_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000";
+
 export const Users: CollectionConfig = {
   slug: "users",
   labels: { singular: "Gebruiker", plural: "Gebruikers" },
@@ -12,9 +14,40 @@ export const Users: CollectionConfig = {
   },
   auth: {
     tokenExpiration: 60 * 60 * 24 * 7,
-    verify: Boolean(process.env.RESEND_API_KEY),
+    verify: process.env.RESEND_API_KEY
+      ? {
+          generateEmailHTML: ({ token, user }) => {
+            const url = `${BASE_URL}/verificatie?token=${token}`;
+            return `
+              <h1>Bevestig je e-mailadres</h1>
+              <p>Hoi ${(user as { name?: string }).name ?? ""},</p>
+              <p>Klik op de link hieronder om je e-mailadres te bevestigen:</p>
+              <p><a href="${url}">${url}</a></p>
+              <p>Deze link is 24 uur geldig.</p>
+            `;
+          },
+          generateEmailSubject: () =>
+            "Bevestig je e-mailadres — ik ben muzikant",
+        }
+      : false,
     maxLoginAttempts: 5,
     lockTime: 1000 * 60 * 10,
+    forgotPassword: {
+      generateEmailHTML: (args) => {
+        const token = args?.token ?? "";
+        const user = args?.user as { name?: string } | undefined;
+        const url = `${BASE_URL}/wachtwoord-resetten?token=${token}`;
+        return `
+          <h1>Wachtwoord resetten</h1>
+          <p>Hoi ${user?.name ?? ""},</p>
+          <p>Je hebt een verzoek ingediend om je wachtwoord te resetten. Klik op de link hieronder:</p>
+          <p><a href="${url}">${url}</a></p>
+          <p>Deze link is 1 uur geldig. Heb je dit niet aangevraagd? Negeer deze e-mail.</p>
+        `;
+      },
+      generateEmailSubject: () =>
+        "Wachtwoord resetten — ik ben muzikant",
+    },
   },
   access: {
     read: anyone,

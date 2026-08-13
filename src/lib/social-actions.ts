@@ -3,6 +3,7 @@
 import { getPayload } from "payload";
 import config from "@payload-config";
 import { getCurrentUser } from "./auth-actions";
+import { sendContactMessageEmail, sendNewFollowerEmail } from "./resend";
 
 export type ActionResult = {
   success: boolean;
@@ -48,6 +49,26 @@ export async function toggleFollow(profileId: string): Promise<ActionResult> {
       following: profileId,
     },
   });
+
+  // Notify the profile owner about the new follower (non-blocking)
+  try {
+    const profile = await payload.findByID({
+      collection: "profiles",
+      id: profileId,
+      depth: 1,
+    });
+    const owner = profile?.owner as { email?: string } | undefined;
+    const followerProfile = user.profile as { slug?: string } | undefined;
+    if (owner?.email && followerProfile?.slug) {
+      sendNewFollowerEmail(
+        owner.email,
+        user.name ?? "Iemand",
+        followerProfile.slug
+      ).catch(() => {});
+    }
+  } catch {
+    // Non-critical, don't fail the action
+  }
 
   return { success: true };
 }
@@ -127,22 +148,14 @@ export async function sendMessage(
   const owner = profile.owner as { email?: string; name?: string } | undefined;
   if (owner?.email) {
     try {
-      await payload.sendEmail({
-        to: owner.email,
-        subject: `Nieuw bericht van ${user.name}: ${subject}`,
-        text: [
-          `Hoi ${owner.name ?? ""},`,
-          "",
-          `${user.name} heeft je een bericht gestuurd op ik ben muzikant:`,
-          "",
-          `Onderwerp: ${subject}`,
-          "",
-          body,
-          "",
-          "---",
-          "Je kunt reageren door rechtstreeks op deze e-mail te antwoorden of door in te loggen op ikbenmuzikant.nl.",
-        ].join("\n"),
-      });
+      const senderProfile = user.profile as { slug?: string } | undefined;
+      await sendContactMessageEmail(
+        owner.email,
+        user.name ?? "Iemand",
+        subject,
+        body,
+        senderProfile?.slug
+      );
 
       await payload.update({
         collection: "messages",

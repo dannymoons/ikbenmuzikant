@@ -11,6 +11,7 @@ import {
   EXPERIENCE_OPTIONS,
   GENDER_OPTIONS,
   TYPE_OPTIONS,
+  type Member,
 } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -66,10 +67,13 @@ function toggleArrayValue(current: string, value: string) {
 export function MembersDirectory({
   initialQuery = "",
   initialInstrument = ALL,
+  members,
 }: {
   initialQuery?: string;
   initialInstrument?: string;
+  members?: Member[];
 }) {
+  const membersList = members ?? MEMBERS;
   const [filters, setFilters] = React.useState<Filters>(
     emptyFilters({
       q: initialQuery,
@@ -87,7 +91,7 @@ export function MembersDirectory({
 
   const results = React.useMemo(() => {
     const q = filters.q.trim().toLowerCase();
-    let list = MEMBERS.filter((m) => {
+    let list = membersList.filter((m) => {
       if (q) {
         const haystack = [
           m.name,
@@ -124,7 +128,7 @@ export function MembersDirectory({
     });
 
     return list;
-  }, [filters, sort]);
+  }, [filters, sort, membersList]);
 
   const activeCount = [
     filters.instrument,

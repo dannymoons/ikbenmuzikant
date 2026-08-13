@@ -71,6 +71,14 @@ export default async function ProfielPage() {
           profile.available ? "bg-[#fe6f61]" : "bg-[#2781b3]"
         )}
       >
+        {typeof profile.cover === "object" && profile.cover?.url && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={profile.cover.url}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )}
         <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/10 to-black/40" />
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.05]"

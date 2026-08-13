@@ -18,10 +18,28 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+type TaxonomyOption = { id: string; name: string };
+
+type Taxonomies = {
+  instruments: TaxonomyOption[];
+  genres: TaxonomyOption[];
+  regions: TaxonomyOption[];
+};
+
 const initialState: AdFormState = { success: false };
 
-export function NewAdForm() {
+export function NewAdForm({ taxonomies }: { taxonomies: Taxonomies }) {
   const [state, formAction, pending] = useActionState(createAd, initialState);
+
+  const instruments = taxonomies.instruments.length > 0
+    ? taxonomies.instruments
+    : INSTRUMENTS.map((i) => ({ id: i, name: i }));
+  const genres = taxonomies.genres.length > 0
+    ? taxonomies.genres
+    : GENRES.map((g) => ({ id: g, name: g }));
+  const regions = taxonomies.regions.length > 0
+    ? taxonomies.regions
+    : REGIONS.map((r) => ({ id: r, name: r }));
 
   return (
     <div className="studio-home">
@@ -98,13 +116,16 @@ export function NewAdForm() {
                   <SelectValue placeholder="Kies instrument" />
                 </SelectTrigger>
                 <SelectContent>
-                  {INSTRUMENTS.map((i) => (
-                    <SelectItem key={i} value={i}>
-                      {i}
+                  {instruments.map((i) => (
+                    <SelectItem key={i.id} value={i.id}>
+                      {i.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              {state.fieldErrors?.instrument && (
+                <p className="text-xs text-destructive">{state.fieldErrors.instrument}</p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="genre">Genre</Label>
@@ -116,9 +137,9 @@ export function NewAdForm() {
                   <SelectValue placeholder="Kies genre (optioneel)" />
                 </SelectTrigger>
                 <SelectContent>
-                  {GENRES.map((g) => (
-                    <SelectItem key={g} value={g}>
-                      {g}
+                  {genres.map((g) => (
+                    <SelectItem key={g.id} value={g.id}>
+                      {g.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -147,13 +168,16 @@ export function NewAdForm() {
                   <SelectValue placeholder="Kies regio" />
                 </SelectTrigger>
                 <SelectContent>
-                  {REGIONS.map((r) => (
-                    <SelectItem key={r} value={r}>
-                      {r}
+                  {regions.map((r) => (
+                    <SelectItem key={r.id} value={r.id}>
+                      {r.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              {state.fieldErrors?.region && (
+                <p className="text-xs text-destructive">{state.fieldErrors.region}</p>
+              )}
             </div>
           </div>
 

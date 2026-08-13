@@ -76,7 +76,7 @@ export async function getMyProfile(): Promise<ProfileData | null> {
   try {
     const profile = await payload.findByID({
       collection: "profiles",
-      id: profileId,
+      id: Number(profileId),
       depth: 1,
     });
     return profile as unknown as ProfileData;
@@ -136,14 +136,14 @@ export async function updateProfileBasics(
   try {
     await payload.update({
       collection: "profiles",
-      id: profileId,
+      id: Number(profileId),
       overrideAccess: true,
       data: {
         name,
         type: type as "individual" | "band",
         tagline: tagline || undefined,
         city,
-        region: region || undefined,
+        region: region ? Number(region) : undefined,
         country: country || undefined,
         experienceYears: experienceYears ? Number(experienceYears) : undefined,
         gender: gender || undefined,
@@ -194,12 +194,12 @@ export async function updateProfileMusic(
   try {
     await payload.update({
       collection: "profiles",
-      id: profileId,
+      id: Number(profileId),
       overrideAccess: true,
       data: {
-        instruments: instrumentIds.length ? instrumentIds : [],
-        genres: genreIds.length ? genreIds : [],
-        skills: skillIds.length ? skillIds : [],
+        instruments: instrumentIds.length ? instrumentIds.map(Number) : [],
+        genres: genreIds.length ? genreIds.map(Number) : [],
+        skills: skillIds.length ? skillIds.map(Number) : [],
         lookingFor: lookingFor || undefined,
         influences,
       },
@@ -235,7 +235,7 @@ export async function updateProfileBio(
   try {
     await payload.update({
       collection: "profiles",
-      id: profileId,
+      id: Number(profileId),
       overrideAccess: true,
       data: {
         bio: bio || undefined,
@@ -283,7 +283,7 @@ export async function updateProfileMedia(
   try {
     await payload.update({
       collection: "profiles",
-      id: profileId,
+      id: Number(profileId),
       overrideAccess: true,
       data: {
         videos,
@@ -348,9 +348,9 @@ export async function uploadProfilePhoto(
   try {
     await payload.update({
       collection: "profiles",
-      id: profileId,
+      id: Number(profileId),
       overrideAccess: true,
-      data: { [field]: doc.id },
+      data: { [field]: Number(doc.id) },
     });
     return { success: true };
   } catch {

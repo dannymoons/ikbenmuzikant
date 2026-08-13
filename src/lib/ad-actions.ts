@@ -22,15 +22,17 @@ export async function createAd(
 
   const type = formData.get("type") as string;
   const title = formData.get("title") as string;
-  const instrument = formData.get("instrument") as string;
-  const genre = formData.get("genre") as string;
+  const instrumentId = (formData.get("instrument") as string) || undefined;
+  const genreId = (formData.get("genre") as string) || undefined;
   const city = formData.get("city") as string;
-  const region = formData.get("region") as string;
+  const regionId = (formData.get("region") as string) || undefined;
   const description = formData.get("description") as string;
 
   const fieldErrors: Record<string, string> = {};
   if (!type) fieldErrors.type = "Kies een type.";
   if (!title?.trim()) fieldErrors.title = "Titel is verplicht.";
+  if (!instrumentId) fieldErrors.instrument = "Kies een instrument.";
+  if (!regionId) fieldErrors.region = "Kies een regio.";
   if (!description?.trim() || description.length < 20)
     fieldErrors.description = "Omschrijving moet minimaal 20 tekens zijn.";
 
@@ -39,39 +41,6 @@ export async function createAd(
   }
 
   const payload = await getPayload({ config });
-
-  // Resolve instrument to taxonomy ID
-  let instrumentId: string | undefined;
-  if (instrument) {
-    const found = await payload.find({
-      collection: "instruments",
-      where: { name: { equals: instrument } },
-      limit: 1,
-    });
-    instrumentId = found.docs[0]?.id?.toString();
-  }
-
-  // Resolve genre to taxonomy ID
-  let genreId: string | undefined;
-  if (genre) {
-    const found = await payload.find({
-      collection: "genres",
-      where: { name: { equals: genre } },
-      limit: 1,
-    });
-    genreId = found.docs[0]?.id?.toString();
-  }
-
-  // Resolve region to taxonomy ID
-  let regionId: string | undefined;
-  if (region) {
-    const found = await payload.find({
-      collection: "regions",
-      where: { name: { equals: region } },
-      limit: 1,
-    });
-    regionId = found.docs[0]?.id?.toString();
-  }
 
   // Get the user's profile
   const profileId =
@@ -89,12 +58,12 @@ export async function createAd(
       data: {
         title,
         type: type as "zoekt-muzikant" | "biedt-aan",
-        instruments: instrumentId ? [instrumentId] : [],
-        genres: genreId ? [genreId] : [],
+        instruments: instrumentId ? [Number(instrumentId)] : [],
+        genres: genreId ? [Number(genreId)] : [],
         city,
-        region: regionId || undefined,
+        region: regionId ? Number(regionId) : undefined,
         description,
-        author: profileId,
+        author: Number(profileId),
         active: true,
       },
     });
@@ -102,8 +71,9 @@ export async function createAd(
     // Redirect to the newly created ad
     redirect(`/oproepen/${ad.slug}`);
   } catch (err: unknown) {
-    // redirect() throws a special error — rethrow it
-    if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err;
+    // In Next.js 14+, redirect() throws with err.digest starting with "NEXT_REDIRECT" — rethrow it
+    const digest = (err as { digest?: string }).digest;
+    if (typeof digest === "string" && digest.startsWith("NEXT_REDIRECT")) throw err;
     const message = err instanceof Error ? err.message : "Er ging iets mis.";
     return { success: false, error: message };
   }

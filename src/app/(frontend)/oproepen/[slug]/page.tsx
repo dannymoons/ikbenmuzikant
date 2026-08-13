@@ -3,11 +3,72 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin, Music2, Clock, User, Guitar } from "lucide-react";
 
-import { ADS, getAd } from "@/lib/content";
+import { ADS, getAd, type Ad } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+
+const accents = [
+  "bg-[#fe6f61]",
+  "bg-[#2781b3]",
+  "bg-[#34c79a]",
+  "bg-[#fcb900]",
+  "bg-[#fe9f5b]",
+  "bg-[#2bb6c0]",
+];
+
+async function getAdBySlug(slug: string): Promise<Ad | null> {
+  try {
+    const { getPayload } = await import("payload");
+    const config = (await import("@payload-config")).default;
+    const payload = await getPayload({ config });
+
+    const result = await payload.find({
+      collection: "ads",
+      where: { slug: { equals: slug } },
+      depth: 1,
+      limit: 1,
+    });
+
+    const doc = result.docs[0];
+    if (doc) {
+      const instruments = (
+        (doc.instruments as Array<{ name?: string }>) ?? []
+      ).map((x) => (typeof x === "string" ? x : x.name ?? ""));
+      const genres = (
+        (doc.genres as Array<{ name?: string }>) ?? []
+      ).map((x) => (typeof x === "string" ? x : x.name ?? ""));
+      const region =
+        typeof doc.region === "string"
+          ? doc.region
+          : (doc.region as { name?: string } | null)?.name ?? "";
+      const author =
+        typeof doc.author === "string"
+          ? null
+          : (doc.author as { slug?: string; name?: string } | null);
+
+      return {
+        id: `db-${String(doc.id)}`,
+        slug: (doc.slug as string) ?? slug,
+        type: (doc.type as Ad["type"]) ?? "zoekt-muzikant",
+        title: doc.title as string,
+        instruments,
+        genres,
+        city: (doc.city as string) ?? "",
+        region,
+        description: (doc.description as string) ?? "",
+        authorSlug: author?.slug ?? "",
+        authorName: author?.name ?? "",
+        accent: accents[Number(doc.id) % accents.length],
+        createdAt: (doc.createdAt as string) ?? new Date().toISOString(),
+      };
+    }
+  } catch {
+    // fall through to mock
+  }
+  return getAd(slug) ?? null;
+}
 
 export function generateStaticParams() {
   return ADS.map((a) => ({ slug: a.slug }));
@@ -19,7 +80,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const ad = getAd(slug);
+  const ad = await getAdBySlug(slug);
   if (!ad) return { title: "Oproep niet gevonden" };
   return {
     title: `${ad.title} — ${ad.city}`,
@@ -43,7 +104,7 @@ export default async function OproepDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const ad = getAd(slug);
+  const ad = await getAdBySlug(slug);
   if (!ad) notFound();
 
   return (

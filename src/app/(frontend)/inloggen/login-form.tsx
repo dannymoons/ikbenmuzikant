@@ -14,6 +14,7 @@ const initialState: AuthState = { success: false };
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(login, initialState);
+  const v = state.values;
 
   return (
     <div className="studio-home flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-4 py-12 sm:px-6">
@@ -53,6 +54,8 @@ export function LoginForm() {
                 id="email"
                 name="email"
                 type="email"
+                defaultValue={v?.email ?? ""}
+                key={`email-${!!v}`}
                 placeholder="jij@voorbeeld.nl"
                 required
                 className="h-11 border-[var(--studio-border-strong)] bg-[var(--studio-surface)]"

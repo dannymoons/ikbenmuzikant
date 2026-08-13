@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { Music2, Users, Sparkles, MessageCircle, Loader2 } from "lucide-react";
+import { Music2, Users, Sparkles, MessageCircle, Loader2, Mail, CheckCircle2 } from "lucide-react";
 
 import { register, type AuthState } from "@/lib/auth-actions";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,7 @@ const initialState: AuthState = { success: false };
 
 export function RegisterForm() {
   const [state, formAction, pending] = useActionState(register, initialState);
+  const v = state.values;
 
   return (
     <div className="studio-home grid min-h-[calc(100vh-4rem)] lg:grid-cols-2">
@@ -81,6 +82,31 @@ export function RegisterForm() {
           <div className="mb-8 lg:hidden">
             <Logo />
           </div>
+          {state.success && state.error === "verify-email" ? (
+            <div className="py-8 text-center">
+              <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-emerald-500/15">
+                <Mail className="size-6 text-emerald-500" />
+              </div>
+              <h1 className="font-display text-2xl font-bold">
+                Check je inbox
+              </h1>
+              <p className="mt-3 text-sm text-[var(--studio-muted)]">
+                We hebben een verificatie-e-mail gestuurd. Klik op de link in de
+                e-mail om je account te activeren.
+              </p>
+              <p className="mt-6 text-xs text-[var(--studio-faint)]">
+                Geen e-mail ontvangen? Check je spam-map of probeer opnieuw in
+                te loggen.
+              </p>
+              <Link
+                href="/inloggen"
+                className="mt-4 inline-block font-medium text-primary hover:underline"
+              >
+                Naar inloggen
+              </Link>
+            </div>
+          ) : (
+          <>
           <h1 className="font-display text-2xl font-bold">
             Schrijf je gratis in
           </h1>
@@ -88,7 +114,7 @@ export function RegisterForm() {
             Maak je profiel aan en vind je muzikale match.
           </p>
 
-          {state.error && (
+          {state.error && state.error !== "verify-email" && (
             <div className="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
               {state.error}
             </div>
@@ -100,6 +126,8 @@ export function RegisterForm() {
               <Input
                 id="name"
                 name="name"
+                defaultValue={v?.name ?? ""}
+                key={`name-${!!v}`}
                 placeholder="Bijv. Jan Jansen"
                 required
                 className="h-11 border-[var(--studio-border-strong)] bg-[var(--studio-glass)]"
@@ -110,7 +138,7 @@ export function RegisterForm() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="type">Ik ben een…</Label>
-              <Select name="type" required>
+              <Select name="type" defaultValue={v?.type ?? ""} key={`type-${!!v}`} required>
                 <SelectTrigger
                   id="type"
                   className="h-11 border-[var(--studio-border-strong)] bg-[var(--studio-glass)]"
@@ -135,6 +163,8 @@ export function RegisterForm() {
                 id="email"
                 name="email"
                 type="email"
+                defaultValue={v?.email ?? ""}
+                key={`email-${!!v}`}
                 placeholder="jij@voorbeeld.nl"
                 required
                 className="h-11 border-[var(--studio-border-strong)] bg-[var(--studio-glass)]"
@@ -195,6 +225,8 @@ export function RegisterForm() {
               Inloggen
             </Link>
           </p>
+          </>
+          )}
         </div>
       </div>
     </div>

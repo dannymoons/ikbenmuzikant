@@ -1,8 +1,15 @@
 import { redirect } from "next/navigation";
 
+import { getCurrentUser } from "@/lib/auth-actions";
 import { MEMBERS } from "@/lib/data";
 
-// Preview entry point: show a representative profile.
-export default function ProfileIndex() {
+export default async function ProfileIndex() {
+  const user = await getCurrentUser();
+
+  if (user) {
+    redirect("/profiel");
+  }
+
+  // Fallback for unauthenticated users: show a representative profile
   redirect(`/profile/${MEMBERS[0].slug}`);
 }

@@ -14,7 +14,11 @@ export const Profiles: CollectionConfig = {
   access: {
     read: anyone,
     create: authenticated,
-    update: authenticated,
+    update: ({ req: { user } }) => {
+      if (!user) return false;
+      if ((user.role as string) === "admin") return true;
+      return { owner: { equals: user.id } };
+    },
     delete: isAdmin,
   },
   fields: [

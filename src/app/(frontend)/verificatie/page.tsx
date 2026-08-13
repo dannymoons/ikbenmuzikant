@@ -72,7 +72,7 @@ export default async function VerificatiePage({
               </p>
               <div className="mt-8 flex flex-col gap-3">
                 <Button size="lg" asChild className="rounded-xl">
-                  <Link href="/profile">
+                  <Link href="/profiel">
                     Ga naar je profiel <ArrowRight className="size-4" />
                   </Link>
                 </Button>

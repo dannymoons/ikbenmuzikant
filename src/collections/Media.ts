@@ -13,17 +13,10 @@ export const Media: CollectionConfig = {
     delete: authenticated,
   },
   upload: {
-    // When BLOB_READ_WRITE_TOKEN is set the storage plugin takes over;
-    // otherwise files are written to this local directory.
-    staticDir: "media",
+    // Cloudflare Workers do not support sharp — image resizing and focal point are disabled.
     mimeTypes: ["image/*"],
-    imageSizes: [
-      { name: "thumbnail", width: 300, height: 300, position: "centre" },
-      { name: "card", width: 640, height: 480, position: "centre" },
-      { name: "cover", width: 1600, height: 600, position: "centre" },
-    ],
-    adminThumbnail: "thumbnail",
-    focalPoint: true,
+    crop: false,
+    focalPoint: false,
   },
   fields: [{ name: "alt", type: "text", label: "Alt-tekst" }],
 };

@@ -1,13 +1,15 @@
+import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
-import { buildConfig, type Config } from "payload";
-import { mongooseAdapter } from "@payloadcms/db-mongodb";
+import { buildConfig } from "payload";
+import { sqliteD1Adapter } from "@payloadcms/db-d1-sqlite";
+import { r2Storage } from "@payloadcms/storage-r2";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { resendAdapter } from "@payloadcms/email-resend";
-import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { seoPlugin } from "@payloadcms/plugin-seo";
-import sharp from "sharp";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import type { GetPlatformProxyOptions } from "wrangler";
 
 import { Users } from "@/collections/Users";
 import { Media } from "@/collections/Media";
@@ -25,25 +27,58 @@ import {
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
-const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
+const realpath = (value: string) =>
+  fs.existsSync(value) ? fs.realpathSync(value) : value;
+
+// Detect if Payload CLI is running (migrations, generate:types, etc.)
+const isCLI = process.argv.some((value) =>
+  realpath(value).endsWith(path.join("payload", "bin.js"))
+);
+const isProduction = process.env.NODE_ENV === "production";
+
+// Get Cloudflare bindings:
+// - In CLI or dev: use wrangler's getPlatformProxy (reads wrangler.jsonc, simulates D1/R2 locally)
+// - In production: use the real Workers runtime context
+const cloudflare =
+  isCLI || !isProduction
+    ? await import("wrangler").then(({ getPlatformProxy }) =>
+        getPlatformProxy({
+          environment: process.env.CLOUDFLARE_ENV,
+        } satisfies GetPlatformProxyOptions)
+      )
+    : await getCloudflareContext({ async: true });
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const cfEnv = cloudflare.env as any;
+
 const resendApiKey = process.env.RESEND_API_KEY;
 
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000",
   admin: {
     user: Users.slug,
+    importMap: {
+      baseDir: path.resolve(dirname),
+    },
     meta: {
       titleSuffix: "· ik ben muzikant",
     },
   },
   editor: lexicalEditor(),
-  collections: [Users, Profiles, Follows, Messages, Ads, Instruments, Genres, Skills, Regions, Media],
-  db: mongooseAdapter({
-    url: process.env.DATABASE_URI || "",
-  }),
+  collections: [
+    Users,
+    Profiles,
+    Follows,
+    Messages,
+    Ads,
+    Instruments,
+    Genres,
+    Skills,
+    Regions,
+    Media,
+  ],
+  db: sqliteD1Adapter({ binding: cfEnv.D1 }),
   secret: process.env.PAYLOAD_SECRET || "",
-  // sharp's overloaded type drifts from Payload's SharpDependency across versions.
-  sharp: sharp as unknown as Config["sharp"],
   typescript: {
     outputFile: path.resolve(dirname, "payload-types.ts"),
   },
@@ -65,10 +100,9 @@ export default buildConfig({
       generateDescription: ({ doc }) =>
         (doc as { tagline?: string })?.tagline ?? "",
     }),
-    vercelBlobStorage({
-      enabled: Boolean(blobToken),
+    r2Storage({
+      bucket: cfEnv.R2,
       collections: { media: true },
-      token: blobToken || "",
     }),
   ],
 });

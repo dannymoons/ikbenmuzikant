@@ -28,6 +28,7 @@ export type Member = {
   lastActive: string;
   friendsCount: number;
   accent: string;
+  avatar?: string;
 };
 
 export const INSTRUMENTS = [

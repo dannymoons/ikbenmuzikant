@@ -300,6 +300,65 @@ export async function updateProfileMedia(
 }
 
 /**
+ * Upload an avatar or cover photo by posting to Payload's /api/media endpoint,
+ * then linking the returned media document to the profile.
+ */
+export async function uploadProfilePhoto(
+  _prev: ProfileFormState,
+  formData: FormData
+): Promise<ProfileFormState> {
+  const user = await getAuthenticatedUser();
+  if (!user) return { success: false, error: "Je moet ingelogd zijn." };
+
+  const profileRef = (user as Record<string, unknown>).profile;
+  const profileId =
+    typeof profileRef === "string"
+      ? profileRef
+      : (profileRef as { id?: string } | null)?.id;
+  if (!profileId) return { success: false, error: "Geen profiel gevonden." };
+
+  const file = formData.get("file") as File | null;
+  const field = formData.get("field") as "avatar" | "cover" | null;
+  if (!file || !field) return { success: false, error: "Geen bestand geselecteerd." };
+  if (file.size > 5 * 1024 * 1024)
+    return { success: false, error: "Bestand mag niet groter zijn dan 5 MB." };
+
+  const cookieStore = await cookies();
+  const token = cookieStore.get(`${COOKIE_PREFIX}-token`)?.value;
+
+  const upload = new FormData();
+  upload.append("file", file);
+
+  const serverUrl =
+    process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000";
+
+  const res = await fetch(`${serverUrl}/api/media`, {
+    method: "POST",
+    headers: { Authorization: `JWT ${token}` },
+    body: upload,
+  });
+
+  if (!res.ok) {
+    return { success: false, error: "Upload mislukt. Probeer het opnieuw." };
+  }
+
+  const { doc } = (await res.json()) as { doc: { id: string } };
+  const payload = await getPayloadInstance();
+
+  try {
+    await payload.update({
+      collection: "profiles",
+      id: profileId,
+      overrideAccess: true,
+      data: { [field]: doc.id },
+    });
+    return { success: true };
+  } catch {
+    return { success: false, error: "Profiel bijwerken mislukt." };
+  }
+}
+
+/**
  * Fetch taxonomy options for the edit form.
  */
 export async function getTaxonomyOptions() {

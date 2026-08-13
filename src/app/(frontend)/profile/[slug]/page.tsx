@@ -24,7 +24,7 @@ import {
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/site";
 import { getCurrentUser } from "@/lib/auth-actions";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -95,6 +95,10 @@ async function getProfileBySlug(slug: string): Promise<Member | null> {
           lastActive: "recent",
           friendsCount: 0,
           accent: (doc.accent as string) ?? "bg-[#fe6f61]",
+          avatar:
+            typeof doc.avatar === "string"
+              ? undefined
+              : (doc.avatar as { url?: string | null } | null)?.url ?? undefined,
           _ownerId: String(
             typeof doc.owner === "string"
               ? doc.owner
@@ -200,6 +204,9 @@ export default async function ProfilePage({
         {/* Avatar overlapping the banner */}
         <div className="-mt-14 sm:-mt-16">
           <Avatar className="size-28 border-4 border-[var(--studio-bg)] shadow-xl sm:size-32">
+            {member.avatar && (
+              <AvatarImage src={member.avatar} alt={member.name} />
+            )}
             <AvatarFallback
               className={cn("text-3xl font-bold text-white", member.accent)}
             >

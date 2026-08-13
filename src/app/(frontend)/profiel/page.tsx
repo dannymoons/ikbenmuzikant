@@ -16,7 +16,7 @@ import {
 import { getMyProfile } from "@/lib/profile-actions";
 import { getCurrentUser } from "@/lib/auth-actions";
 import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -86,6 +86,9 @@ export default async function ProfielPage() {
         {/* Avatar */}
         <div className="-mt-14 sm:-mt-16">
           <Avatar className="size-28 border-4 border-[var(--studio-bg)] shadow-xl sm:size-32">
+            {typeof profile.avatar === "object" && profile.avatar?.url && (
+              <AvatarImage src={profile.avatar.url} alt={profile.name} />
+            )}
             <AvatarFallback className="bg-[#fe6f61] text-3xl font-bold text-white">
               {initials(profile.name)}
             </AvatarFallback>

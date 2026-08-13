@@ -1,99 +1,23 @@
 import { getPayload } from "payload";
-import config from "@payload-config";
+import config from "./payload.config";
+import {
+  SEED_INSTRUMENTS,
+  SEED_GENRES,
+  SEED_SKILLS,
+  SEED_REGIONS,
+} from "./lib/taxonomy-constants";
 
-const INSTRUMENTS = [
-  "Gitaar",
-  "Basgitaar",
-  "Piano / Keyboard",
-  "Drums",
-  "Zang",
-  "Viool",
-  "Cello",
-  "Altviool",
-  "Contrabas",
-  "Trompet",
-  "Trombone",
-  "Saxofoon",
-  "Klarinet",
-  "Dwarsfluit",
-  "Hoorn",
-  "Accordeon",
-  "Banjo",
-  "Mandoline",
-  "Ukulele",
-  "Harp",
-  "Synthesizer",
-  "DJ / Producer",
-  "Percussie / Slagwerk",
-];
-
-const GENRES = [
-  "Pop",
-  "Rock",
-  "Indie",
-  "Alternative",
-  "Metal",
-  "Punk",
-  "Jazz",
-  "Blues",
-  "Soul",
-  "R&B / Funk",
-  "Klassiek",
-  "Kamermuziek",
-  "Opera",
-  "Folk / Akoestisch",
-  "Country",
-  "Americana",
-  "Electronic / Dance",
-  "Hip-hop",
-  "Reggae",
-  "Latin",
-  "World / Fusion",
-  "Musical / Theater",
-];
-
-const SKILLS = [
-  "Optreden (live)",
-  "Studio-opnames",
-  "Arrangeren",
-  "Componeren",
-  "Songwriting",
-  "Muziektheorie",
-  "Lesgeven",
-  "Koor / Ensemble",
-  "Improviseren",
-];
-
-const REGIONS = [
-  // Nederland — 12 provincies
-  "Drenthe",
-  "Flevoland",
-  "Friesland",
-  "Gelderland",
-  "Groningen",
-  "Limburg",
-  "Noord-Brabant",
-  "Noord-Holland",
-  "Overijssel",
-  "Utrecht",
-  "Zeeland",
-  "Zuid-Holland",
-  // België — gewesten / provincies
-  "Antwerpen",
-  "Oost-Vlaanderen",
-  "West-Vlaanderen",
-  "Vlaams-Brabant",
-  "Brussel",
-  "Henegouwen",
-  "Luik",
-];
+const INSTRUMENTS = SEED_INSTRUMENTS;
+const GENRES = SEED_GENRES;
+const SKILLS = SEED_SKILLS;
+const REGIONS = SEED_REGIONS;
 
 type SeedableCollection = "instruments" | "genres" | "skills" | "regions";
 
 async function seedCollection(
   payload: Awaited<ReturnType<typeof getPayload>>,
   collection: SeedableCollection,
-  names: string[]
+  names: readonly string[]
 ) {
   const existing = await payload.find({ collection, limit: 1 });
   if (existing.docs.length > 0) {
@@ -106,11 +30,18 @@ async function seedCollection(
   console.log(`  ✅ ${collection}: seeded ${names.length} items`);
 }
 
-const payload = await getPayload({ config });
-console.log("Seeding taxonomies...");
-await seedCollection(payload, "instruments", INSTRUMENTS);
-await seedCollection(payload, "genres", GENRES);
-await seedCollection(payload, "skills", SKILLS);
-await seedCollection(payload, "regions", REGIONS);
-console.log("Done.");
-process.exit(0);
+async function main() {
+  const payload = await getPayload({ config });
+  console.log("Seeding taxonomies...");
+  await seedCollection(payload, "instruments", INSTRUMENTS);
+  await seedCollection(payload, "genres", GENRES);
+  await seedCollection(payload, "skills", SKILLS);
+  await seedCollection(payload, "regions", REGIONS);
+  console.log("Done.");
+  process.exit(0);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

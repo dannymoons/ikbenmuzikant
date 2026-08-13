@@ -52,7 +52,7 @@ export const ADS: Ad[] = [
     slug: "toetsenist-gezocht-indie-rock",
     type: "zoekt-muzikant",
     title: "Toetsenist gezocht voor indie-rockband",
-    instruments: ["Toetsen / Piano"],
+    instruments: ["Piano / Keyboard"],
     genres: ["Rock", "Pop"],
     city: "Antwerpen",
     region: "Antwerpen",
@@ -69,7 +69,7 @@ export const ADS: Ad[] = [
     type: "zoekt-muzikant",
     title: "Percussionist voor zomerfestivals",
     instruments: ["Drums"],
-    genres: ["Funk", "Soul", "Latin"],
+    genres: ["R&B / Funk", "Soul", "Latin"],
     city: "Den Haag",
     region: "Zuid-Holland",
     description:
@@ -85,7 +85,7 @@ export const ADS: Ad[] = [
     type: "biedt-aan",
     title: "Bassist beschikbaar in regio Brabant",
     instruments: ["Basgitaar"],
-    genres: ["Funk", "Soul", "Pop", "Rock"],
+    genres: ["R&B / Funk", "Soul", "Pop", "Rock"],
     city: "Eindhoven",
     region: "Noord-Brabant",
     description:
@@ -101,7 +101,7 @@ export const ADS: Ad[] = [
     type: "biedt-aan",
     title: "Zangeres zoekt begeleidingsband",
     instruments: ["Zang"],
-    genres: ["Pop", "Singer-songwriter", "Akoestisch"],
+    genres: ["Pop", "Indie", "Folk / Akoestisch"],
     city: "Tilburg",
     region: "Noord-Brabant",
     description:
@@ -117,7 +117,7 @@ export const ADS: Ad[] = [
     type: "biedt-aan",
     title: "Saxofonist beschikbaar voor sessiewerk",
     instruments: ["Saxofoon", "Dwarsfluit"],
-    genres: ["Jazz", "Funk", "Soul", "Latin"],
+    genres: ["Jazz", "R&B / Funk", "Soul", "Latin"],
     city: "Amsterdam",
     region: "Noord-Holland",
     description:
@@ -133,7 +133,7 @@ export const ADS: Ad[] = [
     type: "zoekt-muzikant",
     title: "Vocalisten gezocht voor samenwerkingen",
     instruments: ["Zang"],
-    genres: ["Electronic", "Hiphop", "Pop"],
+    genres: ["Electronic / Dance", "Hip-hop", "Pop"],
     city: "Gent",
     region: "Oost-Vlaanderen",
     description:
@@ -149,7 +149,7 @@ export const ADS: Ad[] = [
     type: "zoekt-muzikant",
     title: "Gitarist/zanger voor folkduo of -trio",
     instruments: ["Gitaar", "Zang"],
-    genres: ["Folk", "Akoestisch"],
+    genres: ["Folk / Akoestisch"],
     city: "Groningen",
     region: "Groningen",
     description:

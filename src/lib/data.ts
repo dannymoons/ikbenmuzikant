@@ -1,5 +1,11 @@
 // Mock data for the static preview. In phase 2 this is replaced by Payload/Postgres.
 
+import {
+  SEED_INSTRUMENTS,
+  SEED_GENRES,
+  SEED_REGIONS,
+} from "./taxonomy-constants";
+
 export type MusicianType = "individual" | "band";
 export type Gender = "man" | "vrouw" | "anders";
 
@@ -29,65 +35,12 @@ export type Member = {
   friendsCount: number;
   accent: string;
   avatar?: string;
+  cover?: string;
 };
 
-export const INSTRUMENTS = [
-  "Zang",
-  "Gitaar",
-  "Basgitaar",
-  "Drums",
-  "Toetsen / Piano",
-  "Viool",
-  "Cello",
-  "Saxofoon",
-  "Trompet",
-  "Dwarsfluit",
-  "Mondharmonica",
-  "DJ / Producer",
-] as const;
-
-export const GENRES = [
-  "Akoestisch",
-  "Blues",
-  "Folk",
-  "Funk",
-  "Jazz",
-  "Klassiek",
-  "Latin",
-  "Metal",
-  "Pop",
-  "Prog. Rock",
-  "Punk",
-  "Reggae",
-  "Rock",
-  "Singer-songwriter",
-  "Soul",
-  "Electronic",
-  "Hiphop",
-] as const;
-
-export const REGIONS = [
-  // Nederland
-  "Groningen",
-  "Friesland",
-  "Drenthe",
-  "Overijssel",
-  "Flevoland",
-  "Gelderland",
-  "Utrecht",
-  "Noord-Holland",
-  "Zuid-Holland",
-  "Zeeland",
-  "Noord-Brabant",
-  "Limburg (NL)",
-  // België
-  "Antwerpen",
-  "Oost-Vlaanderen",
-  "West-Vlaanderen",
-  "Vlaams-Brabant",
-  "Limburg (BE)",
-  "Brussel",
-] as const;
+export const INSTRUMENTS = SEED_INSTRUMENTS;
+export const GENRES = SEED_GENRES;
+export const REGIONS = SEED_REGIONS;
 
 export const EXPERIENCE_OPTIONS = [
   { label: "Beginner (0-2 jaar)", value: "0-2", min: 0, max: 2 },
@@ -128,7 +81,7 @@ export const MEMBERS: Member[] = [
     region: "Zuid-Holland",
     country: "NL",
     instruments: ["Gitaar", "Zang"],
-    genres: ["Akoestisch", "Folk", "Jazz", "Klassiek", "Latin"],
+    genres: ["Folk / Akoestisch", "Jazz", "Klassiek", "Latin"],
     experienceYears: 14,
     isPro: true,
     available: true,
@@ -159,8 +112,8 @@ export const MEMBERS: Member[] = [
     city: "Breda",
     region: "Noord-Brabant",
     country: "NL",
-    instruments: ["Gitaar", "Mondharmonica", "Zang"],
-    genres: ["Akoestisch", "Blues", "Pop", "Prog. Rock", "Rock"],
+    instruments: ["Gitaar", "Zang"],
+    genres: ["Folk / Akoestisch", "Blues", "Pop", "Rock"],
     experienceYears: 9,
     isPro: false,
     available: true,
@@ -211,8 +164,8 @@ export const MEMBERS: Member[] = [
     city: "Utrecht",
     region: "Utrecht",
     country: "NL",
-    instruments: ["Zang", "Toetsen / Piano"],
-    genres: ["Pop", "Soul", "Singer-songwriter"],
+    instruments: ["Zang", "Piano / Keyboard"],
+    genres: ["Pop", "Soul", "Indie"],
     experienceYears: 11,
     isPro: true,
     available: false,
@@ -270,7 +223,7 @@ export const MEMBERS: Member[] = [
     region: "Noord-Holland",
     country: "NL",
     instruments: ["Saxofoon", "Dwarsfluit"],
-    genres: ["Jazz", "Funk", "Latin", "Soul"],
+    genres: ["Jazz", "R&B / Funk", "Latin", "Soul"],
     experienceYears: 18,
     isPro: true,
     available: true,
@@ -296,7 +249,7 @@ export const MEMBERS: Member[] = [
     region: "Groningen",
     country: "NL",
     instruments: ["Viool", "Zang"],
-    genres: ["Folk", "Akoestisch", "Klassiek"],
+    genres: ["Folk / Akoestisch", "Klassiek"],
     experienceYears: 4,
     isPro: false,
     available: true,
@@ -321,8 +274,8 @@ export const MEMBERS: Member[] = [
     city: "Gent",
     region: "Oost-Vlaanderen",
     country: "BE",
-    instruments: ["DJ / Producer", "Toetsen / Piano"],
-    genres: ["Electronic", "Hiphop", "Pop"],
+    instruments: ["DJ / Producer", "Piano / Keyboard"],
+    genres: ["Electronic / Dance", "Hip-hop", "Pop"],
     experienceYears: 5,
     isPro: false,
     available: true,
@@ -351,7 +304,7 @@ export const MEMBERS: Member[] = [
     region: "Noord-Brabant",
     country: "NL",
     instruments: ["Basgitaar"],
-    genres: ["Funk", "Soul", "Pop", "Rock"],
+    genres: ["R&B / Funk", "Soul", "Pop", "Rock"],
     experienceYears: 8,
     isPro: false,
     available: true,
@@ -376,7 +329,7 @@ export const MEMBERS: Member[] = [
     city: "Brussel",
     region: "Brussel",
     country: "BE",
-    instruments: ["Toetsen / Piano", "Zang"],
+    instruments: ["Piano / Keyboard", "Zang"],
     genres: ["Jazz", "Soul", "Klassiek"],
     experienceYears: 22,
     isPro: true,
@@ -403,7 +356,7 @@ export const MEMBERS: Member[] = [
     region: "Noord-Brabant",
     country: "NL",
     instruments: ["Zang"],
-    genres: ["Pop", "Singer-songwriter", "Akoestisch"],
+    genres: ["Pop", "Indie", "Folk / Akoestisch"],
     experienceYears: 3,
     isPro: false,
     available: true,
@@ -428,8 +381,8 @@ export const MEMBERS: Member[] = [
     city: "Den Haag",
     region: "Zuid-Holland",
     country: "NL",
-    instruments: ["Trompet", "Saxofoon", "Basgitaar", "Drums", "Toetsen / Piano"],
-    genres: ["Funk", "Soul", "Jazz", "Latin"],
+    instruments: ["Trompet", "Saxofoon", "Basgitaar", "Drums", "Piano / Keyboard"],
+    genres: ["R&B / Funk", "Soul", "Jazz", "Latin"],
     experienceYears: 10,
     isPro: true,
     available: true,

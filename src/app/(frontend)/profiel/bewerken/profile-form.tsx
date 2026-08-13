@@ -105,7 +105,23 @@ export function ProfileForm({ profile, taxonomies }: ProfileFormProps) {
             <MusicForm profile={profile} taxonomies={taxonomies} />
           )}
           {active === "bio" && <BioForm profile={profile} />}
-          {active === "media" && <MediaForm profile={profile} />}
+          {active === "media" && (
+            <div className="space-y-6">
+              <PhotoUploadForm
+                profile={profile}
+                field="avatar"
+                label="Profielfoto"
+                shape="circle"
+              />
+              <PhotoUploadForm
+                profile={profile}
+                field="cover"
+                label="Omslagfoto"
+                shape="banner"
+              />
+              <MediaForm profile={profile} />
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -550,20 +566,6 @@ function MediaForm({ profile }: { profile: ProfileData }) {
         type="hidden"
         name="socials"
         value={JSON.stringify(socials.map(({ _key, ...s }) => s))}
-      />
-
-      {/* Photo uploads */}
-      <PhotoUploadForm
-        profile={profile}
-        field="avatar"
-        label="Profielfoto"
-        shape="circle"
-      />
-      <PhotoUploadForm
-        profile={profile}
-        field="cover"
-        label="Omslagfoto"
-        shape="banner"
       />
 
       {/* YouTube videos */}

@@ -5,11 +5,12 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Loader2, Megaphone } from "lucide-react";
 
-import { createAd, type AdFormState } from "@/lib/ad-actions";
+import { createAd, updateAd, type AdFormState } from "@/lib/ad-actions";
 import { INSTRUMENTS, GENRES, REGIONS } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MultiSelectPills } from "@/components/ui/multi-select-pills";
 import {
   Select,
   SelectContent,
@@ -26,10 +27,33 @@ type Taxonomies = {
   regions: TaxonomyOption[];
 };
 
+export type AdInitialValues = {
+  id: string;
+  slug: string;
+  type: string;
+  title: string;
+  city: string;
+  regionId: string;
+  description: string;
+  instrumentIds: string[];
+  genreIds: string[];
+};
+
 const initialState: AdFormState = { success: false };
 
-export function NewAdForm({ taxonomies }: { taxonomies: Taxonomies }) {
-  const [state, formAction, pending] = useActionState(createAd, initialState);
+export function NewAdForm({
+  taxonomies,
+  initial,
+}: {
+  taxonomies: Taxonomies;
+  initial?: AdInitialValues;
+}) {
+  const isEdit = Boolean(initial);
+  const [state, formAction, pending] = useActionState(
+    isEdit ? updateAd : createAd,
+    initialState
+  );
+  const [adType, setAdType] = React.useState<string>(initial?.type ?? "");
 
   const instruments = taxonomies.instruments.length > 0
     ? taxonomies.instruments
@@ -40,6 +64,18 @@ export function NewAdForm({ taxonomies }: { taxonomies: Taxonomies }) {
   const regions = taxonomies.regions.length > 0
     ? taxonomies.regions
     : REGIONS.map((r) => ({ id: r, name: r }));
+
+  const seeking = adType === "zoekt-muzikant";
+  const instrumentLabel = !adType
+    ? "Instrument(en)"
+    : seeking
+      ? "Welke instrument(en) zoek je?"
+      : "Welke instrument(en) bespeel je?"; // biedt-aan
+  const instrumentHelp = !adType
+    ? "Kies eerst een type oproep hierboven."
+    : seeking
+      ? "Selecteer de instrumenten die je zoekt voor je band of project."
+      : "Selecteer de instrumenten die jij bespeelt.";
 
   return (
     <div className="studio-home">
@@ -57,7 +93,9 @@ export function NewAdForm({ taxonomies }: { taxonomies: Taxonomies }) {
             <Megaphone className="size-5 text-primary" />
           </div>
           <div>
-            <h1 className="font-display text-2xl font-bold">Nieuwe oproep</h1>
+            <h1 className="font-display text-2xl font-bold">
+              {isEdit ? "Oproep bewerken" : "Nieuwe oproep"}
+            </h1>
             <p className="text-sm text-[var(--studio-muted)]">
               Zoek je een muzikant of bied je jezelf aan?
             </p>
@@ -71,9 +109,10 @@ export function NewAdForm({ taxonomies }: { taxonomies: Taxonomies }) {
         )}
 
         <form action={formAction} className="mt-8 space-y-6">
+          {isEdit && <input type="hidden" name="adId" value={initial!.id} />}
           <div className="space-y-2">
             <Label htmlFor="type">Type oproep</Label>
-            <Select name="type" required>
+            <Select name="type" required value={adType} onValueChange={setAdType}>
               <SelectTrigger
                 id="type"
                 className="h-11 border-[var(--studio-border-strong)] bg-[var(--studio-glass)]"
@@ -95,6 +134,7 @@ export function NewAdForm({ taxonomies }: { taxonomies: Taxonomies }) {
             <Input
               id="title"
               name="title"
+              defaultValue={initial?.title}
               placeholder="Bijv. Drummer gezocht voor punkband"
               required
               maxLength={120}
@@ -105,46 +145,31 @@ export function NewAdForm({ taxonomies }: { taxonomies: Taxonomies }) {
             )}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="instrument">Instrument(en)</Label>
-              <Select name="instrument" required>
-                <SelectTrigger
-                  id="instrument"
-                  className="h-11 border-[var(--studio-border-strong)] bg-[var(--studio-glass)]"
-                >
-                  <SelectValue placeholder="Kies instrument" />
-                </SelectTrigger>
-                <SelectContent>
-                  {instruments.map((i) => (
-                    <SelectItem key={i.id} value={i.id}>
-                      {i.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {state.fieldErrors?.instrument && (
-                <p className="text-xs text-destructive">{state.fieldErrors.instrument}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="genre">Genre</Label>
-              <Select name="genre">
-                <SelectTrigger
-                  id="genre"
-                  className="h-11 border-[var(--studio-border-strong)] bg-[var(--studio-glass)]"
-                >
-                  <SelectValue placeholder="Kies genre (optioneel)" />
-                </SelectTrigger>
-                <SelectContent>
-                  {genres.map((g) => (
-                    <SelectItem key={g.id} value={g.id}>
-                      {g.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="space-y-2">
+            <Label>{instrumentLabel}</Label>
+            <MultiSelectPills
+              name="instruments"
+              options={instruments}
+              selected={initial?.instrumentIds}
+            />
+            <p className="text-xs text-[var(--studio-muted)]">{instrumentHelp}</p>
+            {state.fieldErrors?.instruments && (
+              <p className="text-xs text-destructive">
+                {state.fieldErrors.instruments}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label>Genres</Label>
+            <MultiSelectPills
+              name="genres"
+              options={genres}
+              selected={initial?.genreIds}
+            />
+            <p className="text-xs text-[var(--studio-muted)]">
+              Optioneel. Selecteer één of meerdere genres.
+            </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -153,6 +178,7 @@ export function NewAdForm({ taxonomies }: { taxonomies: Taxonomies }) {
               <Input
                 id="city"
                 name="city"
+                defaultValue={initial?.city}
                 placeholder="Bijv. Rotterdam"
                 required
                 className="h-11 border-[var(--studio-border-strong)] bg-[var(--studio-glass)]"
@@ -160,7 +186,7 @@ export function NewAdForm({ taxonomies }: { taxonomies: Taxonomies }) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="region">Regio</Label>
-              <Select name="region" required>
+              <Select name="region" required defaultValue={initial?.regionId}>
                 <SelectTrigger
                   id="region"
                   className="h-11 border-[var(--studio-border-strong)] bg-[var(--studio-glass)]"
@@ -186,6 +212,7 @@ export function NewAdForm({ taxonomies }: { taxonomies: Taxonomies }) {
             <textarea
               id="description"
               name="description"
+              defaultValue={initial?.description}
               required
               maxLength={2000}
               rows={6}
@@ -209,11 +236,11 @@ export function NewAdForm({ taxonomies }: { taxonomies: Taxonomies }) {
               asChild
               className="border-[var(--studio-outline-btn)] bg-transparent"
             >
-              <Link href="/oproepen">Annuleren</Link>
+              <Link href={isEdit ? "/mijn-oproepen" : "/oproepen"}>Annuleren</Link>
             </Button>
             <Button type="submit" disabled={pending}>
               {pending && <Loader2 className="size-4 animate-spin" />}
-              Oproep plaatsen
+              {isEdit ? "Wijzigingen opslaan" : "Oproep plaatsen"}
             </Button>
           </div>
         </form>

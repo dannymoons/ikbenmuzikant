@@ -31,6 +31,8 @@ export async function createAd(
   const fieldErrors: Record<string, string> = {};
   if (!type) fieldErrors.type = "Kies een type.";
   if (!title?.trim()) fieldErrors.title = "Titel is verplicht.";
+  if (!city?.trim()) fieldErrors.city = "Plaats is verplicht.";
+  if (!region) fieldErrors.region = "Kies een regio.";
   if (!description?.trim() || description.length < 20)
     fieldErrors.description = "Omschrijving moet minimaal 20 tekens zijn.";
 
@@ -77,12 +79,16 @@ export async function createAd(
   const profileId =
     typeof user.profile === "string"
       ? user.profile
-      : (user.profile as { id: string } | null)?.id;
+      : user.profile?.id;
 
   if (!profileId) {
     return { success: false, error: "Je hebt nog geen profiel. Maak eerst je profiel aan." };
   }
+  if (!instrumentId || !regionId) {
+    return { success: false, error: "Kies een bestaand instrument en een regio." };
+  }
 
+  let slug: string;
   try {
     const ad = await payload.create({
       collection: "ads",
@@ -92,19 +98,17 @@ export async function createAd(
         instruments: instrumentId ? [instrumentId] : [],
         genres: genreId ? [genreId] : [],
         city,
-        region: regionId || undefined,
+        region: regionId,
         description,
         author: profileId,
         active: true,
       },
     });
-
-    // Redirect to the newly created ad
-    redirect(`/oproepen/${ad.slug}`);
+    slug = ad.slug ?? ad.id;
   } catch (err: unknown) {
-    // redirect() throws a special error — rethrow it
-    if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err;
-    const message = err instanceof Error ? err.message : "Er ging iets mis.";
-    return { success: false, error: message };
+    console.error("[createAd] error:", err);
+    return { success: false, error: "Er ging iets mis bij het plaatsen. Probeer het opnieuw." };
   }
+
+  redirect(`/oproepen/${slug}`);
 }

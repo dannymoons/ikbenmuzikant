@@ -24,6 +24,7 @@ import {
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/site";
 import { getCurrentUser } from "@/lib/auth-actions";
+import { lexicalToText } from "@/lib/rich-text";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -78,12 +79,7 @@ async function getProfileBySlug(slug: string): Promise<Member | null> {
           isPro: (doc.isPro as boolean) ?? false,
           available: (doc.available as boolean) ?? false,
           tagline: (doc.tagline as string) ?? "",
-          bio:
-            typeof doc.bio === "string"
-              ? doc.bio
-              : doc.bio
-                ? "Biografie beschikbaar."
-                : "",
+          bio: lexicalToText(doc.bio),
           skills,
           lookingFor: (doc.lookingFor as string) ?? "",
           influences: ((doc.influences as Array<{ value: string }>) ?? []).map(
@@ -148,11 +144,8 @@ export default async function ProfilePage({
         isOwner = true;
       }
       // Also check via the user's profile relationship
-      const userProfile = (user as Record<string, unknown>).profile;
       const userProfileId =
-        typeof userProfile === "string"
-          ? userProfile
-          : (userProfile as { id?: string } | null)?.id;
+        typeof user.profile === "string" ? user.profile : user.profile?.id;
       if (userProfileId && userProfileId === member.id) {
         isOwner = true;
       }

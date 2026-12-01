@@ -14,6 +14,14 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "i.ytimg.com" },
     ],
   },
+  // Public member URLs are /leden/<slug>, matching the old WordPress site.
+  async redirects() {
+    return [
+      { source: "/profile", destination: "/profiel", permanent: true },
+      { source: "/profile/:slug", destination: "/leden/:slug", permanent: true },
+      { source: "/inschrijven", destination: "/aanmelden", permanent: true },
+    ];
+  },
 };
 
 export default withPayload(nextConfig, { devBundleServerPackages: false });

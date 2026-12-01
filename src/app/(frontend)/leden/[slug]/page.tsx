@@ -14,13 +14,8 @@ import {
   Pencil,
 } from "lucide-react";
 
-import {
-  MEMBERS,
-  getMember,
-  initials,
-  experienceLabel,
-  type Member,
-} from "@/lib/data";
+import { initials, experienceLabel, placeLabel } from "@/lib/data";
+import { getProfileBySlug } from "@/lib/profiles";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/site";
 import { getCurrentUser } from "@/lib/auth-actions";
@@ -31,94 +26,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProfileActions } from "./profile-actions";
-
-async function getProfileBySlug(slug: string): Promise<Member | null> {
-  try {
-    const { getPayload } = await import("payload");
-    const config = (await import("@payload-config")).default;
-    const payload = await getPayload({ config });
-
-    const result = await payload.find({
-      collection: "profiles",
-      where: { slug: { equals: slug } },
-      depth: 1,
-      limit: 1,
-    });
-
-    const doc = result.docs[0];
-    if (doc) {
-      const instruments = ((doc.instruments as Array<{ name?: string }>) ?? []).map(
-        (i) => (typeof i === "string" ? i : i.name ?? "")
-      );
-      const genres = ((doc.genres as Array<{ name?: string }>) ?? []).map(
-        (g) => (typeof g === "string" ? g : g.name ?? "")
-      );
-      const skills = ((doc.skills as Array<{ name?: string }>) ?? []).map(
-        (s) => (typeof s === "string" ? s : s.name ?? "")
-      );
-      const region =
-        typeof doc.region === "string"
-          ? doc.region
-          : (doc.region as { name?: string } | null)?.name ?? "";
-
-      return {
-        id: String(doc.id),
-        slug: (doc.slug as string) ?? slug,
-        name: doc.name as string,
-        type: (doc.type as "individual" | "band") ?? "individual",
-        gender: (doc.gender as Member["gender"]) ?? "man",
-        city: (doc.city as string) ?? "",
-        region,
-        country: (doc.country as "NL" | "BE") ?? "NL",
-        instruments,
-        genres,
-        experienceYears: (doc.experienceYears as number) ?? 0,
-        isPro: (doc.isPro as boolean) ?? false,
-        available: (doc.available as boolean) ?? false,
-        tagline: (doc.tagline as string) ?? "",
-        bio:
-          typeof doc.bio === "string"
-            ? doc.bio
-            : doc.bio
-              ? "Biografie beschikbaar."
-              : "",
-        skills,
-        lookingFor: (doc.lookingFor as string) ?? "",
-        influences: ((doc.influences as Array<{ value: string }>) ?? []).map(
-          (i) => i.value
-        ),
-        videos: (doc.videos as Array<{ title: string; youtubeId: string }>) ?? [],
-        socials: (doc.socials as Array<{ label: string; href: string }>) ?? [],
-        joinedAt: (doc.createdAt as string) ?? new Date().toISOString(),
-        lastActive: "recent",
-        friendsCount: 0,
-        accent: (doc.accent as string) ?? "bg-[#fe6f61]",
-        avatar:
-          typeof doc.avatar === "string"
-            ? undefined
-            : (doc.avatar as { url?: string | null } | null)?.url ?? undefined,
-        cover:
-          typeof doc.cover === "string"
-            ? undefined
-            : (doc.cover as { url?: string | null } | null)?.url ?? undefined,
-        _ownerId: String(
-          typeof doc.owner === "string"
-            ? doc.owner
-            : (doc.owner as { id?: string } | null)?.id ?? ""
-        ),
-      } as Member & { _ownerId?: string };
-    }
-  } catch {
-    // Payload not available, fall through to mock
-  }
-
-  // Fallback to mock data
-  return getMember(slug) ?? null;
-}
-
-export function generateStaticParams() {
-  return MEMBERS.map((m) => ({ slug: m.slug }));
-}
 
 export async function generateMetadata({
   params,
@@ -143,32 +50,15 @@ export default async function ProfilePage({
   const member = await getProfileBySlug(slug);
   if (!member) notFound();
 
-  // Check if current user is the profile owner
-  let isOwner = false;
-  try {
-    const user = await getCurrentUser();
-    if (user) {
-      const ownerId = (member as Member & { _ownerId?: string })._ownerId;
-      if (ownerId && String(user.id) === ownerId) {
-        isOwner = true;
-      }
-      // Also check via the user's profile relationship
-      const userProfileId =
-        typeof user.profile === "string" ? user.profile : user.profile?.id;
-      if (userProfileId && userProfileId === member.id) {
-        isOwner = true;
-      }
-    }
-  } catch {
-    // Not logged in, isOwner stays false
-  }
+  const user = await getCurrentUser();
+  const isOwner = Boolean(user && user.id === member.ownerId);
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": member.type === "band" ? "MusicGroup" : "Person",
     name: member.name,
     description: member.tagline,
-    url: `${siteConfig.url}/profile/${member.slug}`,
+    url: `${siteConfig.url}/leden/${member.slug}`,
     address: {
       "@type": "PostalAddress",
       addressLocality: member.city,
@@ -235,10 +125,14 @@ export default async function ProfilePage({
               )}
             </div>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--studio-muted)]">
-              <span className="flex items-center gap-1">
-                <MapPin className="size-3.5" /> {member.city}, {member.region}
-              </span>
-              <span className="text-[var(--studio-faint)]">·</span>
+              {placeLabel(member) && (
+                <>
+                  <span className="flex items-center gap-1">
+                    <MapPin className="size-3.5" /> {placeLabel(member)}
+                  </span>
+                  <span className="text-[var(--studio-faint)]">·</span>
+                </>
+              )}
               <span>{member.type === "band" ? "Band / groep" : "Muzikant"}</span>
               {member.available && (
                 <Badge variant="accent" className="ml-1 border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
@@ -283,7 +177,7 @@ export default async function ProfilePage({
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="leading-relaxed text-[var(--studio-muted)]">
+                    <p className="whitespace-pre-line leading-relaxed text-[var(--studio-muted)]">
                       {member.bio}
                     </p>
                   </CardContent>

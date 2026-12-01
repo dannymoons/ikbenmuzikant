@@ -10,8 +10,6 @@ export const metadata: Metadata = {
 };
 
 async function getPayloadProfiles(): Promise<Member[]> {
-  if (!process.env.DATABASE_URI) return [];
-
   try {
     const { getPayload } = await import("payload");
     const config = (await import("@payload-config")).default;
@@ -40,7 +38,7 @@ async function getPayloadProfiles(): Promise<Member[]> {
           : (doc.region as { name?: string } | null)?.name ?? "";
 
       return {
-        id: String(doc.id),
+        id: `db-${String(doc.id)}`,
         slug: (doc.slug as string) ?? "",
         name: doc.name as string,
         type: (doc.type as "individual" | "band") ?? "individual",
@@ -72,6 +70,14 @@ async function getPayloadProfiles(): Promise<Member[]> {
         lastActive: "recent",
         friendsCount: 0,
         accent: "bg-[#fe6f61]",
+        avatar:
+          typeof doc.avatar === "string"
+            ? undefined
+            : (doc.avatar as { url?: string | null } | null)?.url ?? undefined,
+        cover:
+          typeof doc.cover === "string"
+            ? undefined
+            : (doc.cover as { url?: string | null } | null)?.url ?? undefined,
       };
     });
   } catch {

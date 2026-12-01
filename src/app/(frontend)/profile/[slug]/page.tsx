@@ -24,8 +24,7 @@ import {
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/site";
 import { getCurrentUser } from "@/lib/auth-actions";
-import { lexicalToText } from "@/lib/rich-text";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,73 +33,83 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProfileActions } from "./profile-actions";
 
 async function getProfileBySlug(slug: string): Promise<Member | null> {
-  // Try Payload first if DATABASE_URI is set
-  if (process.env.DATABASE_URI) {
-    try {
-      const { getPayload } = await import("payload");
-      const config = (await import("@payload-config")).default;
-      const payload = await getPayload({ config });
+  try {
+    const { getPayload } = await import("payload");
+    const config = (await import("@payload-config")).default;
+    const payload = await getPayload({ config });
 
-      const result = await payload.find({
-        collection: "profiles",
-        where: { slug: { equals: slug } },
-        depth: 1,
-        limit: 1,
-      });
+    const result = await payload.find({
+      collection: "profiles",
+      where: { slug: { equals: slug } },
+      depth: 1,
+      limit: 1,
+    });
 
-      const doc = result.docs[0];
-      if (doc) {
-        const instruments = ((doc.instruments as Array<{ name?: string }>) ?? []).map(
-          (i) => (typeof i === "string" ? i : i.name ?? "")
-        );
-        const genres = ((doc.genres as Array<{ name?: string }>) ?? []).map(
-          (g) => (typeof g === "string" ? g : g.name ?? "")
-        );
-        const skills = ((doc.skills as Array<{ name?: string }>) ?? []).map(
-          (s) => (typeof s === "string" ? s : s.name ?? "")
-        );
-        const region =
-          typeof doc.region === "string"
-            ? doc.region
-            : (doc.region as { name?: string } | null)?.name ?? "";
+    const doc = result.docs[0];
+    if (doc) {
+      const instruments = ((doc.instruments as Array<{ name?: string }>) ?? []).map(
+        (i) => (typeof i === "string" ? i : i.name ?? "")
+      );
+      const genres = ((doc.genres as Array<{ name?: string }>) ?? []).map(
+        (g) => (typeof g === "string" ? g : g.name ?? "")
+      );
+      const skills = ((doc.skills as Array<{ name?: string }>) ?? []).map(
+        (s) => (typeof s === "string" ? s : s.name ?? "")
+      );
+      const region =
+        typeof doc.region === "string"
+          ? doc.region
+          : (doc.region as { name?: string } | null)?.name ?? "";
 
-        return {
-          id: String(doc.id),
-          slug: (doc.slug as string) ?? slug,
-          name: doc.name as string,
-          type: (doc.type as "individual" | "band") ?? "individual",
-          gender: (doc.gender as Member["gender"]) ?? "man",
-          city: (doc.city as string) ?? "",
-          region,
-          country: (doc.country as "NL" | "BE") ?? "NL",
-          instruments,
-          genres,
-          experienceYears: (doc.experienceYears as number) ?? 0,
-          isPro: (doc.isPro as boolean) ?? false,
-          available: (doc.available as boolean) ?? false,
-          tagline: (doc.tagline as string) ?? "",
-          bio: lexicalToText(doc.bio),
-          skills,
-          lookingFor: (doc.lookingFor as string) ?? "",
-          influences: ((doc.influences as Array<{ value: string }>) ?? []).map(
-            (i) => i.value
-          ),
-          videos: (doc.videos as Array<{ title: string; youtubeId: string }>) ?? [],
-          socials: (doc.socials as Array<{ label: string; href: string }>) ?? [],
-          joinedAt: (doc.createdAt as string) ?? new Date().toISOString(),
-          lastActive: "recent",
-          friendsCount: 0,
-          accent: (doc.accent as string) ?? "bg-[#fe6f61]",
-          _ownerId: String(
-            typeof doc.owner === "string"
-              ? doc.owner
-              : (doc.owner as { id?: string } | null)?.id ?? ""
-          ),
-        } as Member & { _ownerId?: string };
-      }
-    } catch {
-      // Payload not available, fall through to mock
+      return {
+        id: String(doc.id),
+        slug: (doc.slug as string) ?? slug,
+        name: doc.name as string,
+        type: (doc.type as "individual" | "band") ?? "individual",
+        gender: (doc.gender as Member["gender"]) ?? "man",
+        city: (doc.city as string) ?? "",
+        region,
+        country: (doc.country as "NL" | "BE") ?? "NL",
+        instruments,
+        genres,
+        experienceYears: (doc.experienceYears as number) ?? 0,
+        isPro: (doc.isPro as boolean) ?? false,
+        available: (doc.available as boolean) ?? false,
+        tagline: (doc.tagline as string) ?? "",
+        bio:
+          typeof doc.bio === "string"
+            ? doc.bio
+            : doc.bio
+              ? "Biografie beschikbaar."
+              : "",
+        skills,
+        lookingFor: (doc.lookingFor as string) ?? "",
+        influences: ((doc.influences as Array<{ value: string }>) ?? []).map(
+          (i) => i.value
+        ),
+        videos: (doc.videos as Array<{ title: string; youtubeId: string }>) ?? [],
+        socials: (doc.socials as Array<{ label: string; href: string }>) ?? [],
+        joinedAt: (doc.createdAt as string) ?? new Date().toISOString(),
+        lastActive: "recent",
+        friendsCount: 0,
+        accent: (doc.accent as string) ?? "bg-[#fe6f61]",
+        avatar:
+          typeof doc.avatar === "string"
+            ? undefined
+            : (doc.avatar as { url?: string | null } | null)?.url ?? undefined,
+        cover:
+          typeof doc.cover === "string"
+            ? undefined
+            : (doc.cover as { url?: string | null } | null)?.url ?? undefined,
+        _ownerId: String(
+          typeof doc.owner === "string"
+            ? doc.owner
+            : (doc.owner as { id?: string } | null)?.id ?? ""
+        ),
+      } as Member & { _ownerId?: string };
     }
+  } catch {
+    // Payload not available, fall through to mock
   }
 
   // Fallback to mock data
@@ -178,6 +187,14 @@ export default async function ProfilePage({
 
       {/* Cover banner */}
       <div className={cn("relative h-44 sm:h-56", member.accent)}>
+        {member.cover && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={member.cover}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        )}
         <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/10 to-black/40" />
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.05]"
@@ -193,6 +210,9 @@ export default async function ProfilePage({
         {/* Avatar overlapping the banner */}
         <div className="-mt-14 sm:-mt-16">
           <Avatar className="size-28 border-4 border-[var(--studio-bg)] shadow-xl sm:size-32">
+            {member.avatar && (
+              <AvatarImage src={member.avatar} alt={member.name} />
+            )}
             <AvatarFallback
               className={cn("text-3xl font-bold text-white", member.accent)}
             >

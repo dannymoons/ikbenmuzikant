@@ -13,6 +13,66 @@ export const metadata: Metadata = {
     "Vind muzikanten voor je band of bied jezelf aan. Bekijk oproepen per instrument, genre en regio.",
 };
 
+const accents = [
+  "bg-[#fe6f61]",
+  "bg-[#2781b3]",
+  "bg-[#34c79a]",
+  "bg-[#fcb900]",
+  "bg-[#fe9f5b]",
+  "bg-[#2bb6c0]",
+];
+
+async function getPayloadAds(): Promise<Ad[]> {
+  try {
+    const { getPayload } = await import("payload");
+    const config = (await import("@payload-config")).default;
+    const payload = await getPayload({ config });
+
+    const result = await payload.find({
+      collection: "ads",
+      where: { active: { equals: true } },
+      limit: 200,
+      depth: 1,
+      sort: "-createdAt",
+    });
+
+    return result.docs.map((doc, i) => {
+      const instruments = (
+        (doc.instruments as Array<{ name?: string }>) ?? []
+      ).map((x) => (typeof x === "string" ? x : x.name ?? ""));
+      const genres = (
+        (doc.genres as Array<{ name?: string }>) ?? []
+      ).map((x) => (typeof x === "string" ? x : x.name ?? ""));
+      const region =
+        typeof doc.region === "string"
+          ? doc.region
+          : (doc.region as { name?: string } | null)?.name ?? "";
+      const author =
+        typeof doc.author === "string"
+          ? null
+          : (doc.author as { slug?: string; name?: string } | null);
+
+      return {
+        id: `db-${String(doc.id)}`,
+        slug: (doc.slug as string) ?? "",
+        type: (doc.type as Ad["type"]) ?? "zoekt-muzikant",
+        title: doc.title as string,
+        instruments,
+        genres,
+        city: (doc.city as string) ?? "",
+        region,
+        description: (doc.description as string) ?? "",
+        authorSlug: author?.slug ?? "",
+        authorName: author?.name ?? "",
+        accent: accents[i % accents.length],
+        createdAt: (doc.createdAt as string) ?? new Date().toISOString(),
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
 function timeAgo(dateStr: string) {
   const diff = Date.now() - new Date(dateStr).getTime();
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -30,7 +90,11 @@ export default async function OepropenPage({
 }) {
   const filters = await searchParams;
 
-  let ads = ADS.filter((a) => a.createdAt); // all active
+  const payloadAds = await getPayloadAds();
+  const payloadSlugs = new Set(payloadAds.map((a) => a.slug));
+  const mockFiltered = ADS.filter((a) => !payloadSlugs.has(a.slug));
+  let ads = [...payloadAds, ...mockFiltered].filter((a) => a.createdAt);
+
   if (filters.type) {
     ads = ads.filter((a) => a.type === filters.type);
   }

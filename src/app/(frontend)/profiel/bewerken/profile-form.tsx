@@ -11,6 +11,7 @@ import {
   Music2,
   FileText,
   Video,
+  Camera,
 } from "lucide-react";
 
 import {
@@ -18,12 +19,14 @@ import {
   updateProfileMusic,
   updateProfileBio,
   updateProfileMedia,
+  uploadProfilePhoto,
   type ProfileData,
   type ProfileFormState,
 } from "@/lib/profile-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MultiSelectPills } from "@/components/ui/multi-select-pills";
 import {
   Select,
   SelectContent,
@@ -103,7 +106,23 @@ export function ProfileForm({ profile, taxonomies }: ProfileFormProps) {
             <MusicForm profile={profile} taxonomies={taxonomies} />
           )}
           {active === "bio" && <BioForm profile={profile} />}
-          {active === "media" && <MediaForm profile={profile} />}
+          {active === "media" && (
+            <div className="space-y-6">
+              <PhotoUploadForm
+                profile={profile}
+                field="avatar"
+                label="Profielfoto"
+                shape="circle"
+              />
+              <PhotoUploadForm
+                profile={profile}
+                field="cover"
+                label="Omslagfoto"
+                shape="banner"
+              />
+              <MediaForm profile={profile} />
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -306,7 +325,7 @@ function MusicForm({
 
       <div className="space-y-2">
         <Label>Instrumenten</Label>
-        <MultiCheckbox
+        <MultiSelectPills
           name="instruments"
           options={taxonomies.instruments}
           selected={selectedInstruments}
@@ -315,7 +334,7 @@ function MusicForm({
 
       <div className="space-y-2">
         <Label>Genres</Label>
-        <MultiCheckbox
+        <MultiSelectPills
           name="genres"
           options={taxonomies.genres}
           selected={selectedGenres}
@@ -324,7 +343,7 @@ function MusicForm({
 
       <div className="space-y-2">
         <Label>Vaardigheden</Label>
-        <MultiCheckbox
+        <MultiSelectPills
           name="skills"
           options={taxonomies.skills}
           selected={selectedSkills}
@@ -391,6 +410,128 @@ function BioForm({ profile }: { profile: ProfileData }) {
 
       <SubmitButton pending={pending} />
     </form>
+  );
+}
+
+function PhotoUploadForm({
+  profile,
+  field,
+  label,
+  shape,
+}: {
+  profile: ProfileData;
+  field: "avatar" | "cover";
+  label: string;
+  shape: "circle" | "banner";
+}) {
+  const [state, formAction, pending] = useActionState(uploadProfilePhoto, {
+    success: false,
+  });
+  const [previewUrl, setPreviewUrl] = React.useState<string | null>(
+    field === "avatar"
+      ? typeof profile.avatar === "object"
+        ? profile.avatar?.url ?? null
+        : null
+      : typeof profile.cover === "object"
+        ? profile.cover?.url ?? null
+        : null
+  );
+  const [sizeError, setSizeError] = React.useState<string | null>(null);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const formRef = React.useRef<HTMLFormElement>(null);
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    setSizeError(null);
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setSizeError("Bestand mag niet groter zijn dan 5 MB.");
+      e.target.value = "";
+      return;
+    }
+    setPreviewUrl(URL.createObjectURL(file));
+    formRef.current?.requestSubmit();
+  }
+
+  const initials = profile.name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  return (
+    <div className="space-y-2">
+      <Label>{label}</Label>
+      <form ref={formRef} action={formAction} className="flex items-center gap-4">
+        <input type="hidden" name="field" value={field} />
+        <input
+          ref={inputRef}
+          type="file"
+          name="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          onChange={handleFileChange}
+        />
+        {shape === "circle" ? (
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            className="group relative size-20 shrink-0 overflow-hidden rounded-full border-2 border-[var(--studio-border-strong)] bg-[var(--studio-glass)] transition-opacity hover:opacity-80"
+          >
+            {previewUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={previewUrl} alt={profile.name} className="size-full object-cover" />
+            ) : (
+              <span className="flex size-full items-center justify-center text-lg font-bold text-[var(--studio-muted)]">
+                {initials}
+              </span>
+            )}
+            <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+              <Camera className="size-5 text-white" />
+            </span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            className="group relative h-20 w-full overflow-hidden rounded-lg border-2 border-dashed border-[var(--studio-border-strong)] bg-[var(--studio-glass)] transition-opacity hover:opacity-80"
+          >
+            {previewUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={previewUrl} alt="Cover" className="size-full object-cover" />
+            ) : (
+              <span className="flex size-full items-center justify-center gap-2 text-sm text-[var(--studio-muted)]">
+                <Camera className="size-4" /> Omslagfoto uploaden
+              </span>
+            )}
+            <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+              <Camera className="size-5 text-white" />
+            </span>
+          </button>
+        )}
+        <div className="flex-1 text-sm">
+          {pending && (
+            <span className="flex items-center gap-1.5 text-[var(--studio-muted)]">
+              <Loader2 className="size-3.5 animate-spin" /> Uploaden...
+            </span>
+          )}
+          {!pending && state.success && (
+            <span className="flex items-center gap-1.5 text-emerald-600">
+              <Check className="size-3.5" /> Opgeslagen
+            </span>
+          )}
+          {!pending && (sizeError || state.error) && (
+            <span className="text-destructive">{sizeError ?? state.error}</span>
+          )}
+          {!pending && !state.success && !sizeError && !state.error && (
+            <span className="text-[var(--studio-muted)]">
+              Klik op de foto om te wijzigen · Max 5 MB · JPG, PNG of WebP
+            </span>
+          )}
+        </div>
+      </form>
+    </div>
   );
 }
 
@@ -528,54 +669,6 @@ function MediaForm({ profile }: { profile: ProfileData }) {
 
       <SubmitButton pending={pending} />
     </form>
-  );
-}
-
-function MultiCheckbox({
-  name,
-  options,
-  selected,
-}: {
-  name: string;
-  options: TaxonomyOption[];
-  selected: string[];
-}) {
-  const [checked, setChecked] = React.useState<Set<string>>(
-    new Set(selected)
-  );
-
-  function toggle(id: string) {
-    setChecked((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
-  return (
-    <div className="flex flex-wrap gap-2">
-      {options.map((opt) => (
-        <label
-          key={opt.id}
-          className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm transition-colors ${
-            checked.has(opt.id)
-              ? "border-primary bg-primary/10 text-primary"
-              : "border-[var(--studio-border-strong)] text-[var(--studio-subtle)] hover:border-primary/40"
-          }`}
-        >
-          <input
-            type="checkbox"
-            name={name}
-            value={opt.id}
-            checked={checked.has(opt.id)}
-            onChange={() => toggle(opt.id)}
-            className="sr-only"
-          />
-          {opt.name}
-        </label>
-      ))}
-    </div>
   );
 }
 

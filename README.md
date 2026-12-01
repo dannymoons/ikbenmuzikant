@@ -40,9 +40,25 @@ The seed refuses to run against a database named `test`.
 | `pnpm build` | Production build |
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | `tsc --noEmit` |
+| `pnpm test` | Integration tests (access control) against a database ending in `-test` |
 | `pnpm generate:types` | Regenerate `src/payload-types.ts` after schema changes |
 | `pnpm generate:importmap` | Regenerate the Payload admin import map |
 | `pnpm seed` | Taxonomies and optional test accounts |
+
+Run the tests against a throwaway database:
+
+```sh
+DATABASE_URI="mongodb://localhost:27027/ikbenmuzikant-test?directConnection=true" pnpm test
+```
+
+## Security notes
+
+- Users are private (`read: isAdminOrSelf`). Profiles are public.
+- Ownership fields (`follower`, `sender`, `author`, media `owner`) are set from
+  the session on create; members cannot set them for someone else.
+- Login lockout: 5 attempts, 10 minutes (Payload). Messages: 10 per member per hour.
+- Configure Vercel Firewall rate limits on `/inloggen`, `/aanmelden`,
+  `/wachtwoord-vergeten` and `/api/users/*` before launch.
 
 ## Environments
 

@@ -1,6 +1,6 @@
 import type { CollectionConfig, CollectionBeforeChangeHook } from "payload";
 
-import { authenticated, isAdmin } from "@/access";
+import { authenticated, adminOrUserIn, setUserOnCreate } from "@/access";
 
 const preventDuplicateFollow: CollectionBeforeChangeHook = async ({
   data,
@@ -40,11 +40,14 @@ export const Follows: CollectionConfig = {
   access: {
     read: authenticated,
     create: authenticated,
-    delete: isAdmin,
+    update: () => false,
+    delete: adminOrUserIn("follower"),
   },
   hooks: {
-    beforeChange: [preventDuplicateFollow],
+    beforeChange: [setUserOnCreate("follower"), preventDuplicateFollow],
   },
+  // The database, not the hook, is the guarantee against double follows.
+  indexes: [{ fields: ["follower", "following"], unique: true }],
   fields: [
     {
       name: "follower",

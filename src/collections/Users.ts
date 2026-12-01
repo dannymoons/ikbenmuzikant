@@ -2,6 +2,11 @@ import type { CollectionConfig } from "payload";
 
 import { anyone, isAdmin, isAdminOrSelf, isAdminFieldLevel } from "@/access";
 
+const adminOnlyWrite = { create: isAdminFieldLevel, update: isAdminFieldLevel };
+
+const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 const BASE_URL = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000";
 
 export const Users: CollectionConfig = {
@@ -14,22 +19,21 @@ export const Users: CollectionConfig = {
   },
   auth: {
     tokenExpiration: 60 * 60 * 24 * 7,
-    verify: process.env.RESEND_API_KEY
-      ? {
-          generateEmailHTML: ({ token, user }) => {
-            const url = `${BASE_URL}/verificatie?token=${token}`;
-            return `
-              <h1>Bevestig je e-mailadres</h1>
-              <p>Hoi ${(user as { name?: string }).name ?? ""},</p>
-              <p>Klik op de link hieronder om je e-mailadres te bevestigen:</p>
-              <p><a href="${url}">${url}</a></p>
-              <p>Deze link is 24 uur geldig.</p>
-            `;
-          },
-          generateEmailSubject: () =>
-            "Bevestig je e-mailadres — ik ben muzikant",
-        }
-      : false,
+    // Always verify. Without RESEND_API_KEY, Payload logs the email to the console.
+    verify: {
+      generateEmailHTML: ({ token, user }) => {
+        const url = `${BASE_URL}/verificatie?token=${token}`;
+        return `
+          <h1>Bevestig je e-mailadres</h1>
+          <p>Hoi ${escapeHtml((user as { name?: string }).name ?? "")},</p>
+          <p>Klik op de link hieronder om je e-mailadres te bevestigen:</p>
+          <p><a href="${url}">${url}</a></p>
+          <p>Deze link is 24 uur geldig.</p>
+        `;
+      },
+      generateEmailSubject: () =>
+        "Bevestig je e-mailadres — ik ben muzikant",
+    },
     maxLoginAttempts: 5,
     lockTime: 1000 * 60 * 10,
     forgotPassword: {
@@ -39,7 +43,7 @@ export const Users: CollectionConfig = {
         const url = `${BASE_URL}/wachtwoord-resetten?token=${token}`;
         return `
           <h1>Wachtwoord resetten</h1>
-          <p>Hoi ${user?.name ?? ""},</p>
+          <p>Hoi ${escapeHtml(user?.name ?? "")},</p>
           <p>Je hebt een verzoek ingediend om je wachtwoord te resetten. Klik op de link hieronder:</p>
           <p><a href="${url}">${url}</a></p>
           <p>Deze link is 1 uur geldig. Heb je dit niet aangevraagd? Negeer deze e-mail.</p>
@@ -50,7 +54,8 @@ export const Users: CollectionConfig = {
     },
   },
   access: {
-    read: anyone,
+    // Emails and roles are private: members only ever read themselves.
+    read: isAdminOrSelf,
     create: anyone, // public sign-up
     update: isAdminOrSelf,
     delete: isAdmin,
@@ -85,6 +90,7 @@ export const Users: CollectionConfig = {
       type: "relationship",
       relationTo: "profiles",
       hasMany: false,
+      access: adminOnlyWrite,
       admin: {
         position: "sidebar",
         description: "Het publieke muzikantenprofiel van deze gebruiker.",
@@ -93,6 +99,7 @@ export const Users: CollectionConfig = {
     {
       name: "subscription",
       type: "group",
+      access: adminOnlyWrite,
       admin: {
         position: "sidebar",
         description: "Toekomstbestendig voor betaalde Pro-abonnementen.",

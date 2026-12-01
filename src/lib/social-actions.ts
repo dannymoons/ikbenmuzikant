@@ -10,6 +10,8 @@ export type ActionResult = {
   error?: string;
 };
 
+const MESSAGES_PER_HOUR = 10;
+
 async function getPayloadInstance() {
   return getPayload({ config });
 }
@@ -121,6 +123,20 @@ export async function sendMessage(
   }
 
   const payload = await getPayloadInstance();
+
+  // Every message sends an email from our domain: cap it to protect deliverability.
+  const recent = await payload.count({
+    collection: "messages",
+    where: {
+      and: [
+        { sender: { equals: user.id } },
+        { createdAt: { greater_than: new Date(Date.now() - 60 * 60 * 1000).toISOString() } },
+      ],
+    },
+  });
+  if (recent.totalDocs >= MESSAGES_PER_HOUR) {
+    return { success: false, error: "Je hebt het maximum aantal berichten per uur bereikt. Probeer het later opnieuw." };
+  }
 
   // Get recipient profile to find the owner's email
   const profile = await payload.findByID({

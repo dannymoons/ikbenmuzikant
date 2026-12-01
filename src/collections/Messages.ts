@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 
-import { authenticated, isAdmin } from "@/access";
+import { authenticated, isAdmin, setUserOnCreate } from "@/access";
 
 export const Messages: CollectionConfig = {
   slug: "messages",
@@ -15,6 +15,9 @@ export const Messages: CollectionConfig = {
     create: authenticated,
     update: isAdmin,
     delete: isAdmin,
+  },
+  hooks: {
+    beforeChange: [setUserOnCreate("sender")],
   },
   fields: [
     {

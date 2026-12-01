@@ -5,15 +5,20 @@ import { Search, Disc3 } from "lucide-react";
 
 import { popularInstruments } from "@/lib/home-content";
 import { cn } from "@/lib/utils";
+import type { Member } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { MemberAvatarStack } from "@/components/homepage/member-avatar-stack";
 
 export function Hero({
   activeInstrument,
   onInstrumentChange,
+  members,
+  memberCount,
 }: {
   activeInstrument: string | null;
   onInstrumentChange: (instrument: string | null) => void;
+  members: Member[];
+  memberCount: number;
 }) {
   const [query, setQuery] = React.useState("");
 
@@ -101,7 +106,7 @@ export function Hero({
           ))}
         </div>
 
-        <MemberAvatarStack className="mt-10" />
+        <MemberAvatarStack className="mt-10" members={members} count={memberCount} />
       </div>
     </section>
   );

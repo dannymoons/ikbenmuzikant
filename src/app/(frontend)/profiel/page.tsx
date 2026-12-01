@@ -173,7 +173,7 @@ export default async function ProfielPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="leading-relaxed text-[var(--studio-muted)]">
+                  <p className="whitespace-pre-line leading-relaxed text-[var(--studio-muted)]">
                     {bioText}
                   </p>
                 </CardContent>
@@ -336,10 +336,10 @@ export default async function ProfielPage() {
           <p className="mt-8 text-center text-sm text-[var(--studio-muted)]">
             Je publieke profiel:{" "}
             <Link
-              href={`/profile/${profile.slug}`}
+              href={`/leden/${profile.slug}`}
               className="font-medium text-primary hover:underline"
             >
-              ikbenmuzikant.nl/profile/{profile.slug}
+              ikbenmuzikant.nl/leden/{profile.slug}
             </Link>
           </p>
         )}

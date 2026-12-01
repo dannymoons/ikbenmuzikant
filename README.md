@@ -12,8 +12,8 @@ Next.js 16 (App Router) + Payload CMS 3 + MongoDB, hosted on Vercel.
 ## Local setup
 
 ```sh
-docker run -d --name ikbenmuzikant-mongo -p 27027:27017 mongo:8 --replSet rs0 --bind_ip_all
-mongosh "mongodb://localhost:27027/?directConnection=true" --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})'
+docker run -d --name ikbenmuzikant-mongo -p 27027:27027 mongo:8 --replSet rs0 --port 27027 --bind_ip_all
+mongosh "mongodb://localhost:27027/?directConnection=true" --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27027"}]})'
 cp .env.example .env
 pnpm install
 pnpm seed
@@ -21,7 +21,8 @@ pnpm dev
 ```
 
 MongoDB runs as a single-node replica set so Payload transactions work locally,
-just like on Atlas.
+just like on Atlas. Keep `replicaSet=rs0` in `DATABASE_URI`: the Payload Mongo
+adapter only enables transactions when the connection string names a replica set.
 
 `pnpm seed` creates the taxonomies. To add test accounts:
 
@@ -48,7 +49,7 @@ The seed refuses to run against a database named `test`.
 Run the tests against a throwaway database:
 
 ```sh
-DATABASE_URI="mongodb://localhost:27027/ikbenmuzikant-test?directConnection=true" pnpm test
+DATABASE_URI="mongodb://localhost:27027/ikbenmuzikant-test?replicaSet=rs0" pnpm test
 ```
 
 ## Security notes

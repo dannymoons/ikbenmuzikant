@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import { sendWelcomeEmail } from "./resend";
-import { slugify } from "@/collections/taxonomies";
+import { createMemberAccount } from "./accounts";
 
 export type AuthState = {
   success: boolean;
@@ -49,45 +49,11 @@ export async function register(
   const payload = await getPayloadInstance();
 
   try {
-    // Create the user (Payload hashes the password automatically)
-    const user = await payload.create({
-      collection: COLLECTION_SLUG,
-      data: {
-        name,
-        email,
-        password,
-        role: "member",
-      },
-    });
-
-    // Generate a unique slug
-    let slug = slugify(name);
-    const existingSlug = await payload.find({
-      collection: "profiles",
-      where: { slug: { equals: slug } },
-      limit: 1,
-    });
-    if (existingSlug.docs.length > 0) {
-      slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
-    }
-
-    // Create a linked profile
-    const profile = await payload.create({
-      collection: "profiles",
-      data: {
-        name,
-        slug,
-        type: type as "individual" | "band",
-        owner: user.id,
-        available: true,
-      },
-    });
-
-    // Link profile back to user
-    await payload.update({
-      collection: COLLECTION_SLUG,
-      id: user.id,
-      data: { profile: profile.id },
+    await createMemberAccount(payload, {
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      password,
+      type: type === "band" ? "band" : "individual",
     });
 
     // Try to log the user in immediately

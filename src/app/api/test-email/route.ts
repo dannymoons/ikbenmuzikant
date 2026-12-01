@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { sendTestEmail } from "@/lib/resend";
 import {
   sendWelcomeEmail,
   sendVerifyEmail,

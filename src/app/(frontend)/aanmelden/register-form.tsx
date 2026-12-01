@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
-import { Music2, Users, Sparkles, MessageCircle, Loader2, Mail, CheckCircle2 } from "lucide-react";
+import { Music2, Users, Sparkles, MessageCircle, Loader2, Mail } from "lucide-react";
 
 import { register, type AuthState } from "@/lib/auth-actions";
 import { Button } from "@/components/ui/button";

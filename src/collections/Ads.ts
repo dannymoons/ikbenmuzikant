@@ -1,6 +1,12 @@
 import type { CollectionConfig } from "payload";
 
-import { anyone, authenticated, isAdmin } from "@/access";
+import {
+  anyone,
+  authenticated,
+  adminOrProfileIn,
+  isAdminFieldLevel,
+  setProfileOnCreate,
+} from "@/access";
 import { slugify } from "./taxonomies";
 
 export const Ads: CollectionConfig = {
@@ -14,8 +20,11 @@ export const Ads: CollectionConfig = {
   access: {
     read: anyone,
     create: authenticated,
-    update: authenticated,
-    delete: isAdmin,
+    update: adminOrProfileIn("author"),
+    delete: adminOrProfileIn("author"),
+  },
+  hooks: {
+    beforeChange: [setProfileOnCreate("author")],
   },
   fields: [
     { name: "title", type: "text", required: true, label: "Titel", maxLength: 120 },
@@ -85,6 +94,7 @@ export const Ads: CollectionConfig = {
       required: true,
       index: true,
       label: "Geplaatst door",
+      access: { update: isAdminFieldLevel },
       admin: { position: "sidebar" },
     },
     {

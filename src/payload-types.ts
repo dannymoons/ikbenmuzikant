@@ -309,6 +309,7 @@ export interface Skill {
 export interface Media {
   id: string;
   alt?: string | null;
+  owner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -687,6 +688,7 @@ export interface RegionsSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  owner?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

@@ -42,6 +42,7 @@ export default buildConfig({
     url: process.env.DATABASE_URI || "",
   }),
   secret: process.env.PAYLOAD_SECRET || "",
+  upload: { limits: { fileSize: 5 * 1024 * 1024 } },
   // sharp's overloaded type drifts from Payload's SharpDependency across versions.
   sharp: sharp as unknown as Config["sharp"],
   typescript: {

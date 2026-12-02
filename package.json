@@ -13,7 +13,8 @@
     "payload": "payload",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
-    "seed": "payload run src/seed.ts"
+    "seed": "payload run src/seed.ts",
+    "test": "payload run src/tests/run.ts"
   },
   "dependencies": {
     "@payloadcms/db-mongodb": "^3.85.1",

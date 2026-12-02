@@ -1,6 +1,8 @@
 import type { CollectionConfig } from "payload";
 
-import { anyone, isAdmin, authenticated } from "@/access";
+import { anyone, isAdmin, adminOrUserIn, isAdminFieldLevel } from "@/access";
+
+const adminOnlyWrite = { create: isAdminFieldLevel, update: isAdminFieldLevel };
 import { slugify } from "./taxonomies";
 
 export const Profiles: CollectionConfig = {
@@ -13,12 +15,9 @@ export const Profiles: CollectionConfig = {
   },
   access: {
     read: anyone,
-    create: authenticated,
-    update: ({ req: { user } }) => {
-      if (!user) return false;
-      if ((user.role as string) === "admin") return true;
-      return { owner: { equals: user.id } };
-    },
+    // Profiles are created server-side at sign-up, one per user.
+    create: isAdmin,
+    update: adminOrUserIn("owner"),
     delete: isAdmin,
   },
   fields: [
@@ -207,6 +206,8 @@ export const Profiles: CollectionConfig = {
       type: "relationship",
       relationTo: "users",
       hasMany: false,
+      index: true,
+      access: adminOnlyWrite,
       admin: { position: "sidebar" },
     },
     {
@@ -214,6 +215,7 @@ export const Profiles: CollectionConfig = {
       type: "checkbox",
       defaultValue: false,
       label: "Pro-profiel",
+      access: adminOnlyWrite,
       admin: { position: "sidebar" },
     },
     {
@@ -226,6 +228,7 @@ export const Profiles: CollectionConfig = {
     {
       name: "accent",
       type: "text",
+      access: adminOnlyWrite,
       admin: {
         position: "sidebar",
         description:

@@ -20,9 +20,13 @@ assert.ok(dbName.endsWith("-test"), `Refusing to run: database "${dbName}" must 
 
 const payload = await getPayload({ config });
 
-// Wipe data, keep indexes (they are part of what we test).
+// Wipe data, keep indexes (they are part of what we test). On a fresh database
+// Mongoose builds indexes in the background; a transaction that hits a
+// collection mid-build is aborted, so wait for every index first.
 for (const collection of Object.keys(payload.collections)) {
-  await payload.db.collections[collection]?.deleteMany({});
+  const model = payload.db.collections[collection];
+  await model?.ensureIndexes();
+  await model?.deleteMany({});
 }
 
 const ctx: TestContext = { payload };

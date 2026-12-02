@@ -44,13 +44,18 @@ export async function toggleFollow(profileId: string): Promise<ActionResult> {
     return { success: true };
   }
 
-  await payload.create({
-    collection: "follows",
-    data: {
-      follower: user.id,
-      following: profileId,
-    },
-  });
+  try {
+    await payload.create({
+      collection: "follows",
+      data: {
+        follower: user.id,
+        following: profileId,
+      },
+    });
+  } catch {
+    // A double click raced past the check above; the unique index kept one follow.
+    return { success: true };
+  }
 
   // Notify the profile owner about the new follower (non-blocking)
   try {

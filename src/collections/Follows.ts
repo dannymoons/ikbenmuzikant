@@ -1,33 +1,6 @@
-import type { CollectionConfig, CollectionBeforeChangeHook } from "payload";
+import type { CollectionConfig } from "payload";
 
 import { authenticated, adminOrUserIn, setUserOnCreate } from "@/access";
-
-const preventDuplicateFollow: CollectionBeforeChangeHook = async ({
-  data,
-  req,
-  operation,
-}) => {
-  if (operation !== "create") return data;
-
-  const existing = await req.payload.find({
-    collection: "follows",
-    where: {
-      and: [
-        { follower: { equals: data?.follower } },
-        { following: { equals: data?.following } },
-      ],
-    },
-    limit: 1,
-    req,
-  });
-
-  if (existing.docs.length > 0) {
-    const { APIError } = await import("payload");
-    throw new APIError("Je volgt dit profiel al.", 409);
-  }
-
-  return data;
-};
 
 export const Follows: CollectionConfig = {
   slug: "follows",
@@ -44,9 +17,10 @@ export const Follows: CollectionConfig = {
     delete: adminOrUserIn("follower"),
   },
   hooks: {
-    beforeChange: [setUserOnCreate("follower"), preventDuplicateFollow],
+    beforeChange: [setUserOnCreate("follower")],
   },
-  // The database, not the hook, is the guarantee against double follows.
+  // The unique index is the guarantee against double follows. No read-then-write
+  // hook: it raced, and querying inside the create transaction aborted it.
   indexes: [{ fields: ["follower", "following"], unique: true }],
   fields: [
     {

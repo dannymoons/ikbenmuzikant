@@ -3,6 +3,7 @@
 import * as React from "react";
 import { MessageCircle, Loader2, Send, X } from "lucide-react";
 import { useActionState } from "react";
+import { useRouter } from "next/navigation";
 
 import { sendMessage, type ActionResult } from "@/lib/social-actions";
 import { Button } from "@/components/ui/button";
@@ -14,10 +15,13 @@ const messageInitial: ActionResult = { success: false };
 export function ProfileActions({
   profileId,
   profileName,
+  signedIn,
 }: {
   profileId: string;
   profileName: string;
+  signedIn: boolean;
 }) {
+  const router = useRouter();
   const [showContact, setShowContact] = React.useState(false);
   const [msgState, msgAction, msgPending] = useActionState(
     sendMessage,
@@ -27,7 +31,7 @@ export function ProfileActions({
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => setShowContact(true)}>
+        <Button onClick={() => (signedIn ? setShowContact(true) : router.push("/inloggen"))}>
           <MessageCircle className="size-4" /> Bericht
         </Button>
       </div>

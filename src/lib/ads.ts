@@ -1,10 +1,12 @@
 // Server-side read model for oproepen (ads).
+import { unstable_cache } from "next/cache";
 import { getPayload, type Where } from "payload";
 import config from "@payload-config";
 
 import type { Ad as AdDoc } from "@/payload-types";
 import type { Ad, AdType } from "./content";
 import { accentFor, names } from "./profiles";
+import { CACHE_TAGS } from "./revalidate";
 
 export function toAd(doc: AdDoc): Ad {
   const author = typeof doc.author === "object" ? doc.author : null;
@@ -40,7 +42,7 @@ export function liveAds(): Where {
   };
 }
 
-export async function listAds(filters: {
+async function queryAds(filters: {
   type?: string;
   instrument?: string;
   region?: string;
@@ -71,3 +73,9 @@ export async function getAdBySlug(slug: string): Promise<Ad | null> {
   });
   return docs[0] ? toAd(docs[0]) : null;
 }
+
+/** Cached per filter combination until an ad changes, or for 10 minutes (expiry). */
+export const listAds = unstable_cache(queryAds, ["list-ads"], {
+  tags: [CACHE_TAGS.ads],
+  revalidate: 600,
+});

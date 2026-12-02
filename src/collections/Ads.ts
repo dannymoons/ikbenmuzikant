@@ -8,7 +8,13 @@ import {
   isAdminFieldLevel,
   setProfileOnCreate,
 } from "@/access";
+import { CACHE_TAGS, revalidate } from "@/lib/revalidate";
 import { slugify } from "./taxonomies";
+
+const revalidateAds = ({ doc }: { doc: { slug?: string | null } }) => {
+  revalidate({ tags: [CACHE_TAGS.ads], paths: ["/", `/oproepen/${doc.slug}`] });
+  return doc;
+};
 
 export const Ads: CollectionConfig = {
   slug: "ads",
@@ -26,6 +32,8 @@ export const Ads: CollectionConfig = {
   },
   hooks: {
     beforeChange: [setProfileOnCreate("author")],
+    afterChange: [revalidateAds],
+    afterDelete: [revalidateAds],
   },
   fields: [
     { name: "title", type: "text", required: true, label: "Titel", maxLength: 120 },

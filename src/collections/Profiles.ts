@@ -1,9 +1,15 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig } from "payload";
 
 import { anyone, isAdmin, adminOrUserIn, isAdminFieldLevel } from "@/access";
+import { CACHE_TAGS, revalidate } from "@/lib/revalidate";
+import { slugify } from "./taxonomies";
 
 const adminOnlyWrite = { create: isAdminFieldLevel, update: isAdminFieldLevel };
-import { slugify } from "./taxonomies";
+
+const revalidateProfile: CollectionAfterChangeHook & CollectionAfterDeleteHook = ({ doc }) => {
+  revalidate({ tags: [CACHE_TAGS.profiles], paths: ["/", `/leden/${doc.slug}`] });
+  return doc;
+};
 
 export const Profiles: CollectionConfig = {
   slug: "profiles",
@@ -19,6 +25,10 @@ export const Profiles: CollectionConfig = {
     create: isAdmin,
     update: adminOrUserIn("owner"),
     delete: isAdmin,
+  },
+  hooks: {
+    afterChange: [revalidateProfile],
+    afterDelete: [revalidateProfile],
   },
   fields: [
     {

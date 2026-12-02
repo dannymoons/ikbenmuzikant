@@ -4,7 +4,6 @@ import type { ReactElement } from "react";
 import { Resend } from "resend";
 import { ContactMessage } from "@/components/email/contact-message";
 import { Welcome } from "@/components/email/welcome";
-import { NewFollower } from "@/components/email/new-follower";
 import { PasswordReset } from "@/components/email/password-reset";
 import { VerifyEmail } from "@/components/email/verify-email";
 
@@ -81,13 +80,5 @@ export async function sendContactMessageEmail(
 		to,
 		subject: `Nieuw bericht van ${senderName}: ${subject}`,
 		react: ContactMessage({ senderName, subject, body, profileUrl }),
-	});
-}
-
-export async function sendNewFollowerEmail(to: string, followerName: string, followerSlug: string) {
-	return send("new-follower", {
-		to,
-		subject: `${followerName} volgt je nu — ik ben muzikant`,
-		react: NewFollower({ followerName, profileUrl: `${BASE_URL}/leden/${followerSlug}` }),
 	});
 }

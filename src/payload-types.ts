@@ -69,7 +69,6 @@ export interface Config {
   collections: {
     users: User;
     profiles: Profile;
-    follows: Follow;
     messages: Message;
     ads: Ad;
     instruments: Instrument;
@@ -86,7 +85,6 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     profiles: ProfilesSelect<false> | ProfilesSelect<true>;
-    follows: FollowsSelect<false> | FollowsSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
     ads: AdsSelect<false> | AdsSelect<true>;
     instruments: InstrumentsSelect<false> | InstrumentsSelect<true>;
@@ -350,17 +348,6 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "follows".
- */
-export interface Follow {
-  id: string;
-  follower: string | User;
-  following: string | Profile;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "messages".
  */
 export interface Message {
@@ -427,10 +414,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'profiles';
         value: string | Profile;
-      } | null)
-    | ({
-        relationTo: 'follows';
-        value: string | Follow;
       } | null)
     | ({
         relationTo: 'messages';
@@ -596,16 +579,6 @@ export interface ProfilesSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "follows_select".
- */
-export interface FollowsSelect<T extends boolean = true> {
-  follower?: T;
-  following?: T;
   updatedAt?: T;
   createdAt?: T;
 }

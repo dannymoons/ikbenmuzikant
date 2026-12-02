@@ -162,22 +162,6 @@ export async function accessTests({ payload }: TestContext): Promise<Tests> {
       assert.match(second.slug ?? "", /^bassist-gezocht-[a-f0-9]{4}$/);
     },
 
-    "follows are always created as the signed-in member": async () => {
-      const follow = await payload.create({
-        collection: "follows",
-        data: { follower: a.user.id, following: a.profile.id },
-        depth: 0,
-        ...asUser(b.user),
-      });
-      assert.equal(follow.follower, b.user.id);
-    },
-
-    "the database rejects duplicate follows": () =>
-      rejects(
-        payload.db.collections.follows.create({ follower: b.user.id, following: a.profile.id }),
-        "duplicate follow should violate the unique index"
-      ),
-
     "messages are always sent as the signed-in member": async () => {
       const message = await payload.create({
         collection: "messages",

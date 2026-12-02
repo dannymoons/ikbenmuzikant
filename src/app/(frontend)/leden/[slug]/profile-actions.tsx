@@ -1,10 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { UserPlus, UserCheck, MessageCircle, Loader2, Send, X } from "lucide-react";
+import { MessageCircle, Loader2, Send, X } from "lucide-react";
 import { useActionState } from "react";
 
-import { toggleFollow } from "@/lib/social-actions";
 import { sendMessage, type ActionResult } from "@/lib/social-actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,48 +18,16 @@ export function ProfileActions({
   profileId: string;
   profileName: string;
 }) {
-  const [following, setFollowing] = React.useState(false);
-  const [followPending, setFollowPending] = React.useState(false);
   const [showContact, setShowContact] = React.useState(false);
   const [msgState, msgAction, msgPending] = useActionState(
     sendMessage,
     messageInitial
   );
 
-  async function handleFollow() {
-    setFollowPending(true);
-    const result = await toggleFollow(profileId);
-    if (result.success) setFollowing((f) => !f);
-    setFollowPending(false);
-  }
-
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        <Button
-          onClick={handleFollow}
-          disabled={followPending}
-          variant={following ? "outline" : "default"}
-          className={
-            following
-              ? "border-[var(--studio-outline-btn)] bg-transparent text-[var(--studio-fg)] hover:bg-[var(--studio-surface-hover)]"
-              : ""
-          }
-        >
-          {followPending ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : following ? (
-            <UserCheck className="size-4" />
-          ) : (
-            <UserPlus className="size-4" />
-          )}
-          {following ? "Volgend" : "Volgen"}
-        </Button>
-        <Button
-          variant="outline"
-          className="border-[var(--studio-outline-btn)] bg-transparent text-[var(--studio-fg)] hover:bg-[var(--studio-surface-hover)]"
-          onClick={() => setShowContact(true)}
-        >
+        <Button onClick={() => setShowContact(true)}>
           <MessageCircle className="size-4" /> Bericht
         </Button>
       </div>

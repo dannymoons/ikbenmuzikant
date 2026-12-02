@@ -12,7 +12,6 @@ import sharp from "sharp";
 import { Users } from "@/collections/Users";
 import { Media } from "@/collections/Media";
 import { Profiles } from "@/collections/Profiles";
-import { Follows } from "@/collections/Follows";
 import { Messages } from "@/collections/Messages";
 import { Ads } from "@/collections/Ads";
 import {
@@ -37,7 +36,7 @@ export default buildConfig({
     },
   },
   editor: lexicalEditor(),
-  collections: [Users, Profiles, Follows, Messages, Ads, Instruments, Genres, Skills, Regions, Media],
+  collections: [Users, Profiles, Messages, Ads, Instruments, Genres, Skills, Regions, Media],
   db: mongooseAdapter({
     url: process.env.DATABASE_URI || "",
   }),

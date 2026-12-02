@@ -2,7 +2,7 @@ import Link from "next/link";
 import { MapPin, Music2, BadgeCheck } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { type Member, initials, experienceLabel } from "@/lib/data";
+import { type Member, initials, experienceLabel, placeLabel } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 export function MemberCard({ member }: { member: Member }) {
   return (
     <Card className="group gap-0 overflow-hidden pt-0 transition-shadow hover:shadow-md">
-      <Link href={`/profile/${member.slug}`} className="block">
+      <Link href={`/leden/${member.slug}`} className="block">
         <div className={cn("relative h-24 overflow-hidden", member.accent)}>
           {member.cover && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -41,9 +41,7 @@ export function MemberCard({ member }: { member: Member }) {
             )}
           </div>
           <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
-            <MapPin className="size-3.5" /> {member.city}
-            <span className="text-muted-foreground/50">·</span>
-            <span>{member.region}</span>
+            <MapPin className="size-3.5" /> {placeLabel(member) || "Locatie onbekend"}
           </p>
         </div>
       </Link>

@@ -13,18 +13,9 @@ import { getPayload } from "payload";
 import config from "@payload-config";
 
 import { GENRES, INSTRUMENTS, REGIONS } from "@/lib/data";
+import { SEED_SKILLS } from "@/lib/taxonomy-constants";
 import { slugify } from "@/collections/taxonomies";
 
-const SKILLS = [
-  "Improvisatie",
-  "Songwriting",
-  "Bladmuziek lezen",
-  "Arrangeren",
-  "Live ervaring",
-  "Studio",
-  "Productie",
-  "Lesgeven",
-];
 
 const BELGIAN_REGIONS = new Set([
   "Antwerpen",
@@ -66,7 +57,7 @@ async function upsertTaxonomy(collection: TaxonomySlug, name: string, extra = {}
 let created = 0;
 for (const name of INSTRUMENTS) created += Number(await upsertTaxonomy("instruments", name));
 for (const name of GENRES) created += Number(await upsertTaxonomy("genres", name));
-for (const name of SKILLS) created += Number(await upsertTaxonomy("skills", name));
+for (const name of SEED_SKILLS) created += Number(await upsertTaxonomy("skills", name));
 for (const name of REGIONS) {
   const country = BELGIAN_REGIONS.has(name) ? "BE" : "NL";
   created += Number(await upsertTaxonomy("regions", name, { country }));

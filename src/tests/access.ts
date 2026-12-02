@@ -142,6 +142,26 @@ export async function accessTests({ payload }: TestContext): Promise<Tests> {
       assert.equal(ad.author && typeof ad.author === "object" ? ad.author.id : ad.author, b.profile.id);
     },
 
+    "ads with the same title get unique slugs": async () => {
+      const make = () =>
+        payload.create({
+          collection: "ads",
+          data: {
+            title: "Bassist gezocht",
+            type: "zoekt-muzikant",
+            instruments: [instrument.id],
+            region: region.id,
+            city: "Utrecht",
+            description: "Wij zoeken een bassist voor een coverband.",
+            author: a.profile.id,
+          },
+        });
+      const first = await make();
+      const second = await make();
+      assert.equal(first.slug, "bassist-gezocht");
+      assert.match(second.slug ?? "", /^bassist-gezocht-[a-f0-9]{4}$/);
+    },
+
     "follows are always created as the signed-in member": async () => {
       const follow = await payload.create({
         collection: "follows",

@@ -178,7 +178,7 @@ function NotificationRow({ item }: { item: FeedItem }) {
   );
 
   if (item.actorSlug) {
-    return <Link href={`/profile/${item.actorSlug}`}>{body}</Link>;
+    return <Link href={`/leden/${item.actorSlug}`}>{body}</Link>;
   }
   return body;
 }

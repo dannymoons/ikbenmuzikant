@@ -2,10 +2,6 @@ import {
   Building2,
   GraduationCap,
   Store,
-  Users,
-  Music,
-  Mic2,
-  MessageCircle,
   UserPlus,
   Search,
   HeartHandshake,
@@ -31,13 +27,6 @@ export const listingsSection = {
   title: "Meer dan alleen muzikanten",
   subtitle: "Ontdek oefenruimtes, docenten en muziekwinkels in jouw regio.",
 } as const;
-
-export const homeStats = [
-  { label: "Muzikanten", value: 3200, suffix: "+", icon: Users },
-  { label: "Genres", value: 17, suffix: "", icon: Music },
-  { label: "Steden", value: 240, suffix: "+", icon: Mic2 },
-  { label: "Berichten p/m", value: 8500, suffix: "", icon: MessageCircle },
-] as const;
 
 export const homeSteps = [
   {

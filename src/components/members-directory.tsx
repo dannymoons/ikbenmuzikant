@@ -4,7 +4,6 @@ import * as React from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 
 import {
-  MEMBERS,
   INSTRUMENTS,
   GENRES,
   REGIONS,
@@ -67,9 +66,9 @@ export function MembersDirectory({
 }: {
   initialQuery?: string;
   initialInstrument?: string;
-  members?: Member[];
+  members: Member[];
 }) {
-  const membersList = members ?? MEMBERS;
+  const membersList = members;
   const [filters, setFilters] = React.useState<Filters>(
     emptyFilters({
       q: initialQuery,

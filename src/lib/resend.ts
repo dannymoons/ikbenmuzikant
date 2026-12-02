@@ -75,7 +75,7 @@ export async function sendContactMessageEmail(
 	senderProfileSlug?: string,
 ) {
 	const profileUrl = senderProfileSlug
-		? `${BASE_URL}/profile/${senderProfileSlug}`
+		? `${BASE_URL}/leden/${senderProfileSlug}`
 		: `${BASE_URL}/leden`;
 	return send("contact-message", {
 		to,
@@ -88,6 +88,6 @@ export async function sendNewFollowerEmail(to: string, followerName: string, fol
 	return send("new-follower", {
 		to,
 		subject: `${followerName} volgt je nu — ik ben muzikant`,
-		react: NewFollower({ followerName, profileUrl: `${BASE_URL}/profile/${followerSlug}` }),
+		react: NewFollower({ followerName, profileUrl: `${BASE_URL}/leden/${followerSlug}` }),
 	});
 }

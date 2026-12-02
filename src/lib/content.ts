@@ -1,5 +1,4 @@
 // Mock content for static previews of feed, groups, listings and blog.
-import { MEMBERS } from "@/lib/data";
 
 const accents = [
   "bg-[#fe6f61]",
@@ -29,137 +28,6 @@ export type Ad = {
   accent: string;
   createdAt: string;
 };
-
-export const ADS: Ad[] = [
-  {
-    id: "ad1",
-    slug: "drummer-gezocht-voor-punkband-breda",
-    type: "zoekt-muzikant",
-    title: "Drummer gezocht voor punkband",
-    instruments: ["Drums"],
-    genres: ["Punk", "Rock"],
-    city: "Breda",
-    region: "Noord-Brabant",
-    description:
-      "We zijn een driekoppige punkband uit Breda en zoeken een drummer die minstens 1x per week kan repeteren. We hebben eigen nummers en willen richting optredens. Invloeden: Rise Against, Bad Religion, Pennywise. Ervaring is fijn maar niet vereist — drive wel.",
-    authorSlug: "simon-de-vries",
-    authorName: "Simon de Vries",
-    accent: accents[1],
-    createdAt: "2026-06-28",
-  },
-  {
-    id: "ad2",
-    slug: "toetsenist-gezocht-indie-rock",
-    type: "zoekt-muzikant",
-    title: "Toetsenist gezocht voor indie-rockband",
-    instruments: ["Piano / Keyboard"],
-    genres: ["Rock", "Pop"],
-    city: "Antwerpen",
-    region: "Antwerpen",
-    description:
-      "Wij zijn De Nachtvlinders, een vierkoppige indie-rockband met Nederlandstalige teksten. We staan regelmatig op podia in Vlaanderen en willen ons geluid uitbreiden met keys. Denk aan synths, piano en sfeerlagen. We repeteren wekelijks in Antwerpen.",
-    authorSlug: "de-nachtvlinders",
-    authorName: "De Nachtvlinders",
-    accent: accents[4],
-    createdAt: "2026-06-26",
-  },
-  {
-    id: "ad3",
-    slug: "percussionist-voor-zomerfestivals",
-    type: "zoekt-muzikant",
-    title: "Percussionist voor zomerfestivals",
-    instruments: ["Drums"],
-    genres: ["R&B / Funk", "Soul", "Latin"],
-    city: "Den Haag",
-    region: "Zuid-Holland",
-    description:
-      "Groove Collective zoekt een percussionist (congas, djembé, shaker) voor een reeks zomerfestivals in juli en augustus. Ervaring met latin en funk is een pre. Betaalde gigs.",
-    authorSlug: "groove-collective",
-    authorName: "Groove Collective",
-    accent: accents[2],
-    createdAt: "2026-06-25",
-  },
-  {
-    id: "ad4",
-    slug: "bassist-beschikbaar-regio-brabant",
-    type: "biedt-aan",
-    title: "Bassist beschikbaar in regio Brabant",
-    instruments: ["Basgitaar"],
-    genres: ["R&B / Funk", "Soul", "Pop", "Rock"],
-    city: "Eindhoven",
-    region: "Noord-Brabant",
-    description:
-      "8 jaar ervaring, vooral funk en soul. Heb in meerdere coverbands gespeeld en zoek nu een vast project met eigen werk. Kan 1-2x per week repeteren en ben flexibel voor optredens. Slap, fingerstyle, pick — alles.",
-    authorSlug: "fleur-de-jong",
-    authorName: "Fleur de Jong",
-    accent: accents[2],
-    createdAt: "2026-06-24",
-  },
-  {
-    id: "ad5",
-    slug: "zangeres-zoekt-begeleidingsband",
-    type: "biedt-aan",
-    title: "Zangeres zoekt begeleidingsband",
-    instruments: ["Zang"],
-    genres: ["Pop", "Indie", "Folk / Akoestisch"],
-    city: "Tilburg",
-    region: "Noord-Brabant",
-    description:
-      "Ik zing pop en singer-songwriter nummers en wil graag live gaan optreden. Zoek een gitarist, bassist en eventueel drummer/cajonist om een klein setje mee op te bouwen. Studio-ervaring aanwezig.",
-    authorSlug: "isa-mertens",
-    authorName: "Isa Mertens",
-    accent: accents[4],
-    createdAt: "2026-06-22",
-  },
-  {
-    id: "ad6",
-    slug: "saxofonist-beschikbaar-sessiewerk",
-    type: "biedt-aan",
-    title: "Saxofonist beschikbaar voor sessiewerk",
-    instruments: ["Saxofoon", "Dwarsfluit"],
-    genres: ["Jazz", "R&B / Funk", "Soul", "Latin"],
-    city: "Amsterdam",
-    region: "Noord-Holland",
-    description:
-      "Conservatorium-opgeleid, 18 jaar ervaring. Beschikbaar als invaller en sessiemuzikant voor studio-opnames, live gigs en blazerssecties. Eigen vervoer, professioneel en flexibel.",
-    authorSlug: "amir-haddad",
-    authorName: "Amir Haddad",
-    accent: accents[5],
-    createdAt: "2026-06-20",
-  },
-  {
-    id: "ad7",
-    slug: "vocalisten-gezocht-voor-beats",
-    type: "zoekt-muzikant",
-    title: "Vocalisten gezocht voor samenwerkingen",
-    instruments: ["Zang"],
-    genres: ["Electronic / Dance", "Hip-hop", "Pop"],
-    city: "Gent",
-    region: "Oost-Vlaanderen",
-    description:
-      "Producer uit Gent met thuisstudio zoekt zangers en rappers om samen tracks af te werken. Ik maak de beats en productie, jij levert toplijn of vocals. Splits op streaming. Remote samenwerken kan ook.",
-    authorSlug: "noah-peeters",
-    authorName: "Noah Peeters",
-    accent: accents[1],
-    createdAt: "2026-06-18",
-  },
-  {
-    id: "ad8",
-    slug: "gitarist-voor-folkduo",
-    type: "zoekt-muzikant",
-    title: "Gitarist/zanger voor folkduo of -trio",
-    instruments: ["Gitaar", "Zang"],
-    genres: ["Folk / Akoestisch"],
-    city: "Groningen",
-    region: "Groningen",
-    description:
-      "Violiste (klassiek geschoold, verliefd op folk) zoekt een gitarist/zanger om samen te spelen in huiskamersfeer en kleine optredens. Denk aan The Lumineers, Andrew Bird. Relaxed maar wel serieus over muziek.",
-    authorSlug: "sanne-bakker",
-    authorName: "Sanne Bakker",
-    accent: accents[0],
-    createdAt: "2026-06-15",
-  },
-];
 
 /* --------------------------------- Groups -------------------------------- */
 
@@ -459,9 +327,6 @@ export const BLOG: BlogPost[] = [
   },
 ];
 
-export function getAd(slug: string) {
-  return ADS.find((a) => a.slug === slug);
-}
 
 export function getListing(slug: string) {
   return LISTINGS.find((l) => l.slug === slug);
@@ -476,4 +341,3 @@ export function getGroup(slug: string) {
 }
 
 // Reference to members for cross-linking in previews.
-export const FEATURED_MEMBERS = MEMBERS.slice(0, 4);

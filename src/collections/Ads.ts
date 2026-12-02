@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import type { CollectionConfig } from "payload";
 
 import {
@@ -35,9 +36,18 @@ export const Ads: CollectionConfig = {
       index: true,
       admin: { position: "sidebar" },
       hooks: {
+        // Titles repeat ("Drummer gezocht"), so add a short suffix when the slug is taken.
         beforeValidate: [
-          ({ value, data }) =>
-            value || (data?.title ? slugify(data.title as string) : value),
+          async ({ value, data, originalDoc, req }) => {
+            if (value) return value;
+            const base = slugify(String(data?.title ?? "")) || "oproep";
+            const taken = await req.payload.count({
+              collection: "ads",
+              where: { and: [{ slug: { equals: base } }, { id: { not_equals: originalDoc?.id } }] },
+              req,
+            });
+            return taken.totalDocs ? `${base}-${randomBytes(2).toString("hex")}` : base;
+          },
         ],
       },
     },

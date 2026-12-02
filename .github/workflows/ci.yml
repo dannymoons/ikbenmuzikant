@@ -8,16 +8,19 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    services:
-      mongo:
-        image: mongo:8
-        ports: ["27017:27017"]
     env:
-      DATABASE_URI: mongodb://localhost:27017/ikbenmuzikant-ci
+      DATABASE_URI: mongodb://localhost:27017/ikbenmuzikant-ci?replicaSet=rs0
       PAYLOAD_SECRET: ci-only-not-a-secret
       NEXT_PUBLIC_SERVER_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
+      # A single-node replica set, like Atlas, so Payload transactions are tested.
+      - name: Start MongoDB replica set
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:8 --replSet rs0 --bind_ip_all
+          until docker exec mongo mongosh --quiet --eval 'db.runCommand({ping:1}).ok' >/dev/null 2>&1; do sleep 1; done
+          docker exec mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})'
+          until docker exec mongo mongosh --quiet --eval 'db.hello().isWritablePrimary' | grep -q true; do sleep 1; done
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -28,5 +31,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
         env:
-          DATABASE_URI: mongodb://localhost:27017/ikbenmuzikant-test
+          DATABASE_URI: mongodb://localhost:27017/ikbenmuzikant-test?replicaSet=rs0
       - run: pnpm build

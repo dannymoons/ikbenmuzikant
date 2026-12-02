@@ -8,13 +8,13 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { type Member, initials, experienceLabel } from "@/lib/data";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { type Member, initials, experienceLabel, placeLabel } from "@/lib/data";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export function MemberPreviewCard({ member }: { member: Member }) {
   return (
     <Link
-      href={`/profile/${member.slug}`}
+      href={`/leden/${member.slug}`}
       className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--studio-border)] bg-[var(--studio-surface)] p-5 transition-all hover:-translate-y-1 hover:border-primary/40 hover:bg-[var(--studio-surface-hover)] hover:shadow-[var(--studio-card-shadow)]"
     >
       <div
@@ -26,6 +26,7 @@ export function MemberPreviewCard({ member }: { member: Member }) {
 
       <div className="relative flex items-start gap-4">
         <Avatar className="size-14 shrink-0 border-2 border-[var(--studio-border-strong)]">
+          {member.avatar && <AvatarImage src={member.avatar} alt="" />}
           <AvatarFallback className={cn("font-semibold text-white", member.accent)}>
             {initials(member.name)}
           </AvatarFallback>
@@ -41,9 +42,7 @@ export function MemberPreviewCard({ member }: { member: Member }) {
           </div>
           <p className="mt-0.5 flex items-center gap-1 text-sm text-[var(--studio-muted)]">
             <MapPin className="size-3.5 shrink-0" />
-            {member.city}
-            <span className="text-[var(--studio-faint)]">·</span>
-            {member.region}
+            {placeLabel(member) || "Locatie onbekend"}
           </p>
         </div>
       </div>
@@ -80,9 +79,11 @@ export function MemberPreviewCard({ member }: { member: Member }) {
         )}
       </div>
 
-      <p className="relative mt-3 line-clamp-2 text-xs italic text-[var(--studio-faint)]">
-        &ldquo;{member.lookingFor}&rdquo;
-      </p>
+      {member.lookingFor && (
+        <p className="relative mt-3 line-clamp-2 text-xs italic text-[var(--studio-faint)]">
+          &ldquo;{member.lookingFor}&rdquo;
+        </p>
+      )}
 
       <div className="relative mt-auto flex items-center justify-between border-t border-[var(--studio-border)] pt-4 text-xs text-[var(--studio-faint)]">
         <span>{experienceLabel(member.experienceYears)}</span>

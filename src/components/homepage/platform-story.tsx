@@ -1,21 +1,29 @@
 import Link from "next/link";
 import { ArrowRight, Heart, Users, Music2 } from "lucide-react";
 
-import { MEMBERS, initials } from "@/lib/data";
+import { initials, type Member } from "@/lib/data";
 import { platformStory } from "@/lib/home-content";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SoundVisualizer } from "@/components/homepage/sound-visualizer";
 
-const highlights = [
-  { icon: Users, text: "3.200+ muzikanten in NL & BE" },
-  { icon: Music2, text: "Gratis inschrijven, binnen 2 minuten live" },
-  { icon: Heart, text: "Gemaakt door muzikanten, voor muzikanten" },
-] as const;
-
-export function PlatformStory() {
-  const featured = MEMBERS.slice(0, 4);
+export function PlatformStory({
+  members,
+  memberCount,
+}: {
+  members: Member[];
+  memberCount: number;
+}) {
+  const featured = members.slice(0, 4);
+  const highlights = [
+    {
+      icon: Users,
+      text: `${new Intl.NumberFormat("nl-NL").format(memberCount)} muzikanten in NL & BE`,
+    },
+    { icon: Music2, text: "Gratis inschrijven, binnen 2 minuten live" },
+    { icon: Heart, text: "Gemaakt door muzikanten, voor muzikanten" },
+  ];
 
   return (
     <section className="border-t border-[var(--studio-border)]">

@@ -52,12 +52,7 @@ export default async function ProfielPage() {
   const regionName =
     typeof profile.region === "string" ? profile.region : profile.region?.name;
   const influences = (profile.influences ?? []).map((i) => i.value);
-  const bioText =
-    typeof profile.bio === "string"
-      ? profile.bio
-      : profile.bio
-        ? "Biografie beschikbaar."
-        : "";
+  const bioText = profile.bio ?? "";
 
   const isIncomplete =
     !profile.city || instrumentNames.length === 0 || !profile.tagline;

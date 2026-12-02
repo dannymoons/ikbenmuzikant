@@ -1,13 +1,11 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { Search, Disc3 } from "lucide-react";
 
 import { popularInstruments } from "@/lib/home-content";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { SoundVisualizer } from "@/components/homepage/sound-visualizer";
 import { MemberAvatarStack } from "@/components/homepage/member-avatar-stack";
 
 export function Hero({

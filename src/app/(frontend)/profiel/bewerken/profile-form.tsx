@@ -369,12 +369,7 @@ function BioForm({ profile }: { profile: ProfileData }) {
     initial
   );
 
-  const bioText =
-    typeof profile.bio === "string"
-      ? profile.bio
-      : profile.bio
-        ? JSON.stringify(profile.bio)
-        : "";
+  const bioText = profile.bio ?? "";
 
   return (
     <form action={formAction} className="space-y-6">
@@ -405,12 +400,11 @@ function MediaForm({ profile }: { profile: ProfileData }) {
     initial
   );
 
-  const keyRef = React.useRef(0);
-  const [videos, setVideos] = React.useState(
-    (profile.videos ?? []).map((v) => ({ ...v, _key: ++keyRef.current }))
+  const [videos, setVideos] = React.useState(() =>
+    (profile.videos ?? []).map((v) => ({ ...v, _key: crypto.randomUUID() }))
   );
-  const [socials, setSocials] = React.useState(
-    (profile.socials ?? []).map((s) => ({ ...s, _key: ++keyRef.current }))
+  const [socials, setSocials] = React.useState(() =>
+    (profile.socials ?? []).map((s) => ({ ...s, _key: crypto.randomUUID() }))
   );
 
   return (
@@ -420,12 +414,12 @@ function MediaForm({ profile }: { profile: ProfileData }) {
       <input
         type="hidden"
         name="videos"
-        value={JSON.stringify(videos.map(({ _key, ...v }) => v))}
+        value={JSON.stringify(videos.map(({ title, youtubeId }) => ({ title, youtubeId })))}
       />
       <input
         type="hidden"
         name="socials"
-        value={JSON.stringify(socials.map(({ _key, ...s }) => s))}
+        value={JSON.stringify(socials.map(({ label, href }) => ({ label, href })))}
       />
 
       {/* YouTube videos */}
@@ -471,7 +465,7 @@ function MediaForm({ profile }: { profile: ProfileData }) {
           onClick={() =>
             setVideos([
               ...videos,
-              { title: "", youtubeId: "", _key: ++keyRef.current },
+              { title: "", youtubeId: "", _key: crypto.randomUUID() },
             ])
           }
           className="border-[var(--studio-outline-btn)]"
@@ -523,7 +517,7 @@ function MediaForm({ profile }: { profile: ProfileData }) {
           onClick={() =>
             setSocials([
               ...socials,
-              { label: "", href: "", _key: ++keyRef.current },
+              { label: "", href: "", _key: crypto.randomUUID() },
             ])
           }
           className="border-[var(--studio-outline-btn)]"

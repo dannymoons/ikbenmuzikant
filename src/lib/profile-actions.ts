@@ -1,8 +1,11 @@
 "use server";
 
 import { getPayload } from "payload";
-import { cookies } from "next/headers";
 import config from "@payload-config";
+
+import type { Profile } from "@/payload-types";
+import { getCurrentUser } from "./auth-actions";
+import { lexicalToText, textToLexical } from "./rich-text";
 
 export type ProfileData = {
   id: string;
@@ -11,7 +14,7 @@ export type ProfileData = {
   type: "individual" | "band";
   gender?: string | null;
   tagline?: string | null;
-  bio?: unknown;
+  bio?: string;
   city?: string | null;
   region?: string | { id: string; name: string } | null;
   country?: string | null;
@@ -37,49 +40,62 @@ export type ProfileFormState = {
   values?: Record<string, string>;
 };
 
-const COOKIE_PREFIX = "payload";
-
 async function getPayloadInstance() {
   return getPayload({ config });
 }
 
-async function getAuthenticatedUser() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(`${COOKIE_PREFIX}-token`)?.value;
-  if (!token) return null;
+type ProfileUpdate = Partial<Omit<Profile, "id" | "createdAt" | "updatedAt">>;
+
+const SAVE_FAILED = "Opslaan mislukt. Probeer het opnieuw.";
+
+function profileIdOf(user: { profile?: string | Profile | null }): string | null {
+  const ref = user.profile;
+  if (!ref) return null;
+  return typeof ref === "string" ? ref : ref.id;
+}
+
+/** Updates the signed-in user's own profile, enforced by Profiles access control. */
+async function updateOwnProfile(data: ProfileUpdate): Promise<ProfileFormState> {
+  const user = await getCurrentUser();
+  if (!user) return { success: false, error: "Je moet ingelogd zijn." };
+
+  const profileId = profileIdOf(user);
+  if (!profileId) return { success: false, error: "Geen profiel gevonden." };
 
   const payload = await getPayloadInstance();
   try {
-    const { user } = await payload.auth({
-      headers: new Headers({ Authorization: `JWT ${token}` }),
+    await payload.update({
+      collection: "profiles",
+      id: profileId,
+      data,
+      user,
+      overrideAccess: false,
     });
-    return user;
+    return { success: true };
   } catch {
-    return null;
+    return { success: false, error: SAVE_FAILED };
   }
 }
 
+function oneOf<T extends string>(value: string | null, allowed: readonly T[]): T | undefined {
+  return allowed.includes(value as T) ? (value as T) : undefined;
+}
+
 export async function getMyProfile(): Promise<ProfileData | null> {
-  const user = await getAuthenticatedUser();
+  const user = await getCurrentUser();
   if (!user) return null;
 
-  const payload = await getPayloadInstance();
-
-  const profileRef = (user as Record<string, unknown>).profile;
-  const profileId =
-    typeof profileRef === "string"
-      ? profileRef
-      : (profileRef as { id?: string } | null)?.id;
-
+  const profileId = profileIdOf(user);
   if (!profileId) return null;
 
+  const payload = await getPayloadInstance();
   try {
     const profile = await payload.findByID({
       collection: "profiles",
       id: profileId,
       depth: 1,
     });
-    return profile as unknown as ProfileData;
+    return { ...(profile as unknown as ProfileData), bio: lexicalToText(profile.bio) };
   } catch {
     return null;
   }
@@ -89,214 +105,87 @@ export async function updateProfileBasics(
   _prev: ProfileFormState,
   formData: FormData
 ): Promise<ProfileFormState> {
-  const user = await getAuthenticatedUser();
-  if (!user) return { success: false, error: "Je moet ingelogd zijn." };
-
-  const profileRef = (user as Record<string, unknown>).profile;
-  const profileId =
-    typeof profileRef === "string"
-      ? profileRef
-      : (profileRef as { id?: string } | null)?.id;
-
-  if (!profileId) return { success: false, error: "Geen profiel gevonden." };
-
-  const name = formData.get("name") as string;
-  const type = formData.get("type") as string;
-  const tagline = formData.get("tagline") as string;
-  const city = formData.get("city") as string;
-  const region = formData.get("region") as string;
-  const country = formData.get("country") as string;
-  const experienceYears = formData.get("experienceYears") as string;
-  const gender = formData.get("gender") as string;
-  const available = formData.get("available") === "on";
-
-  const fieldErrors: Record<string, string> = {};
-  if (!name?.trim()) fieldErrors.name = "Naam is verplicht.";
-  if (!type) fieldErrors.type = "Kies een type.";
-  if (!city?.trim()) fieldErrors.city = "Plaats is verplicht.";
-
+  const get = (key: string) => (formData.get(key) as string | null) ?? "";
   const values = {
-    name: name ?? "",
-    type: type ?? "",
-    tagline: tagline ?? "",
-    city: city ?? "",
-    region: region ?? "",
-    country: country ?? "",
-    experienceYears: experienceYears ?? "",
-    gender: gender ?? "",
-    available: available ? "on" : "",
+    name: get("name"),
+    type: get("type"),
+    tagline: get("tagline"),
+    city: get("city"),
+    region: get("region"),
+    country: get("country"),
+    experienceYears: get("experienceYears"),
+    gender: get("gender"),
+    available: formData.get("available") === "on" ? "on" : "",
   };
 
-  if (Object.keys(fieldErrors).length > 0) {
+  const type = oneOf(values.type, ["individual", "band"] as const);
+  const fieldErrors: Record<string, string> = {};
+  if (!values.name.trim()) fieldErrors.name = "Naam is verplicht.";
+  if (!type) fieldErrors.type = "Kies een type.";
+  if (!values.city.trim()) fieldErrors.city = "Plaats is verplicht.";
+  if (Object.keys(fieldErrors).length > 0 || !type) {
     return { success: false, fieldErrors, values };
   }
 
-  const payload = await getPayloadInstance();
-
-  try {
-    await payload.update({
-      collection: "profiles",
-      id: profileId,
-      overrideAccess: true,
-      data: {
-        name,
-        type: type as "individual" | "band",
-        tagline: tagline || undefined,
-        city,
-        region: region || undefined,
-        country: country || undefined,
-        experienceYears: experienceYears ? Number(experienceYears) : undefined,
-        gender: gender || undefined,
-        available,
-      },
-    });
-    return { success: true, values };
-  } catch (err) {
-    return {
-      success: false,
-      error: "Opslaan mislukt. Probeer het opnieuw.",
-      values,
-    };
-  }
+  const result = await updateOwnProfile({
+    name: values.name.trim(),
+    type,
+    tagline: values.tagline || undefined,
+    city: values.city.trim(),
+    region: values.region || undefined,
+    country: oneOf(values.country, ["NL", "BE"] as const),
+    experienceYears: values.experienceYears ? Number(values.experienceYears) : undefined,
+    gender: oneOf(values.gender, ["man", "vrouw", "anders"] as const),
+    available: values.available === "on",
+  });
+  return { ...result, values };
 }
 
 export async function updateProfileMusic(
   _prev: ProfileFormState,
   formData: FormData
 ): Promise<ProfileFormState> {
-  const user = await getAuthenticatedUser();
-  if (!user) return { success: false, error: "Je moet ingelogd zijn." };
+  const influences = ((formData.get("influences") as string | null) ?? "")
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean)
+    .map((value) => ({ value }));
 
-  const profileRef = (user as Record<string, unknown>).profile;
-  const profileId =
-    typeof profileRef === "string"
-      ? profileRef
-      : (profileRef as { id?: string } | null)?.id;
-
-  if (!profileId) return { success: false, error: "Geen profiel gevonden." };
-
-  const instrumentIds = formData.getAll("instruments") as string[];
-  const genreIds = formData.getAll("genres") as string[];
-  const skillIds = formData.getAll("skills") as string[];
-  const lookingFor = formData.get("lookingFor") as string;
-  const influencesRaw = formData.get("influences") as string;
-
-  const influences = influencesRaw
-    ? influencesRaw
-        .split(",")
-        .map((v) => v.trim())
-        .filter(Boolean)
-        .map((value) => ({ value }))
-    : [];
-
-  const payload = await getPayloadInstance();
-
-  try {
-    await payload.update({
-      collection: "profiles",
-      id: profileId,
-      overrideAccess: true,
-      data: {
-        instruments: instrumentIds.length ? instrumentIds : [],
-        genres: genreIds.length ? genreIds : [],
-        skills: skillIds.length ? skillIds : [],
-        lookingFor: lookingFor || undefined,
-        influences,
-      },
-    });
-    return { success: true };
-  } catch (err) {
-    return {
-      success: false,
-      error: "Opslaan mislukt. Probeer het opnieuw.",
-    };
-  }
+  return updateOwnProfile({
+    instruments: formData.getAll("instruments") as string[],
+    genres: formData.getAll("genres") as string[],
+    skills: formData.getAll("skills") as string[],
+    lookingFor: (formData.get("lookingFor") as string | null) || undefined,
+    influences,
+  });
 }
 
 export async function updateProfileBio(
   _prev: ProfileFormState,
   formData: FormData
 ): Promise<ProfileFormState> {
-  const user = await getAuthenticatedUser();
-  if (!user) return { success: false, error: "Je moet ingelogd zijn." };
-
-  const profileRef = (user as Record<string, unknown>).profile;
-  const profileId =
-    typeof profileRef === "string"
-      ? profileRef
-      : (profileRef as { id?: string } | null)?.id;
-
-  if (!profileId) return { success: false, error: "Geen profiel gevonden." };
-
-  const bio = formData.get("bio") as string;
-
-  const payload = await getPayloadInstance();
-
-  try {
-    await payload.update({
-      collection: "profiles",
-      id: profileId,
-      overrideAccess: true,
-      data: {
-        bio: bio || undefined,
-      },
-    });
-    return { success: true };
-  } catch (err) {
-    return {
-      success: false,
-      error: "Opslaan mislukt. Probeer het opnieuw.",
-    };
-  }
+  const bio = ((formData.get("bio") as string | null) ?? "").slice(0, 5000);
+  return updateOwnProfile({ bio: bio.trim() ? textToLexical(bio) : null });
 }
 
 export async function updateProfileMedia(
   _prev: ProfileFormState,
   formData: FormData
 ): Promise<ProfileFormState> {
-  const user = await getAuthenticatedUser();
-  if (!user) return { success: false, error: "Je moet ingelogd zijn." };
-
-  const profileRef = (user as Record<string, unknown>).profile;
-  const profileId =
-    typeof profileRef === "string"
-      ? profileRef
-      : (profileRef as { id?: string } | null)?.id;
-
-  if (!profileId) return { success: false, error: "Geen profiel gevonden." };
-
-  const videosRaw = formData.get("videos") as string;
-  const socialsRaw = formData.get("socials") as string;
-
   let videos: Array<{ title: string; youtubeId: string }> = [];
   let socials: Array<{ label: string; href: string }> = [];
 
   try {
-    if (videosRaw) videos = JSON.parse(videosRaw);
-    if (socialsRaw) socials = JSON.parse(socialsRaw);
+    videos = JSON.parse((formData.get("videos") as string | null) || "[]");
+    socials = JSON.parse((formData.get("socials") as string | null) || "[]");
   } catch {
     return { success: false, error: "Ongeldige media data." };
   }
 
-  const payload = await getPayloadInstance();
-
-  try {
-    await payload.update({
-      collection: "profiles",
-      id: profileId,
-      overrideAccess: true,
-      data: {
-        videos,
-        socials,
-      },
-    });
-    return { success: true };
-  } catch (err) {
-    return {
-      success: false,
-      error: "Opslaan mislukt. Probeer het opnieuw.",
-    };
-  }
+  return updateOwnProfile({
+    videos: videos.map(({ title, youtubeId }) => ({ title, youtubeId })),
+    socials: socials.map(({ label, href }) => ({ label, href })),
+  });
 }
 
 /**

@@ -7,7 +7,6 @@ import {
   Section,
   Text,
   Hr,
-  Img,
 } from "@react-email/components";
 import type * as React from "react";
 

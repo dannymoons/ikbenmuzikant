@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Plus, Search, MapPin, Music2, Clock } from "lucide-react";
 
 import { ADS, type Ad } from "@/lib/content";
-import { INSTRUMENTS, REGIONS } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

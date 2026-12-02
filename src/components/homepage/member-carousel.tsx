@@ -34,10 +34,12 @@ export function MemberCarousel({
 
   React.useEffect(() => {
     if (!emblaApi) return;
-    onSelect();
+    // Defer the first read so state is not set synchronously inside the effect.
+    const frame = requestAnimationFrame(onSelect);
     emblaApi.on("select", onSelect);
     emblaApi.on("reInit", onSelect);
     return () => {
+      cancelAnimationFrame(frame);
       emblaApi.off("select", onSelect);
       emblaApi.off("reInit", onSelect);
     };

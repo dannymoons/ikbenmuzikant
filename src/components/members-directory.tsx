@@ -60,10 +60,6 @@ const emptyFilters = (init?: Partial<Filters>): Filters => ({
   ...init,
 });
 
-function toggleArrayValue(current: string, value: string) {
-  return current === value ? ALL : value;
-}
-
 export function MembersDirectory({
   initialQuery = "",
   initialInstrument = ALL,

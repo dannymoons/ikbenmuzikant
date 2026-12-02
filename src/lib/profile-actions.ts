@@ -188,6 +188,49 @@ export async function updateProfileMedia(
   });
 }
 
+const PHOTO_FIELDS = ["avatar", "cover"] as const;
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
+/** Uploads an avatar or cover photo, owned by the member, and links it to their profile. */
+export async function uploadProfilePhoto(
+  _prev: ProfileFormState,
+  formData: FormData
+): Promise<ProfileFormState> {
+  const user = await getCurrentUser();
+  if (!user) return { success: false, error: "Je moet ingelogd zijn." };
+
+  const file = formData.get("file");
+  const field = oneOf(formData.get("field") as string | null, PHOTO_FIELDS);
+  if (!(file instanceof File) || file.size === 0 || !field) {
+    return { success: false, error: "Geen bestand geselecteerd." };
+  }
+  if (file.size > MAX_PHOTO_BYTES) {
+    return { success: false, error: "Bestand mag niet groter zijn dan 5 MB." };
+  }
+
+  const payload = await getPayloadInstance();
+  let mediaId: string;
+  try {
+    const media = await payload.create({
+      collection: "media",
+      data: { alt: user.name ?? "" },
+      file: {
+        data: Buffer.from(await file.arrayBuffer()),
+        mimetype: file.type,
+        name: file.name,
+        size: file.size,
+      },
+      user,
+      overrideAccess: false,
+    });
+    mediaId = media.id;
+  } catch {
+    return { success: false, error: "Upload mislukt. Gebruik een JPG, PNG, WebP of AVIF." };
+  }
+
+  return updateOwnProfile({ [field]: mediaId });
+}
+
 /**
  * Fetch taxonomy options for the edit form.
  */

@@ -4,7 +4,6 @@ import {
   sendVerifyEmail,
   sendPasswordResetEmail,
   sendContactMessageEmail,
-  sendNewFollowerEmail,
 } from "@/lib/resend";
 
 const TEST_EMAIL = "danny@moonsio.nl";
@@ -16,7 +15,7 @@ const TEST_EMAIL = "danny@moonsio.nl";
  * GET /api/test-email?template=all
  * Sends all templates to danny@moonsio.nl
  *
- * GET /api/test-email?template=welcome|verify|reset|message|follower
+ * GET /api/test-email?template=welcome|verify|reset|message
  * Sends a specific template
  */
 export async function GET(request: Request) {
@@ -32,7 +31,7 @@ export async function GET(request: Request) {
   const results: Record<string, { success: boolean; error?: string }> = {};
 
   const templates = template === "all"
-    ? ["welcome", "verify", "reset", "message", "follower"]
+    ? ["welcome", "verify", "reset", "message"]
     : [template];
 
   for (const t of templates) {
@@ -61,13 +60,6 @@ export async function GET(request: Request) {
           "Zullen we samen jammen?",
           "Hey Danny! Ik zag dat je ook in Rotterdam zit en rock speelt. Zullen we een keer een sessie plannen? Ik heb een oefenruimte beschikbaar op donderdag.",
           "sander-de-drummer"
-        );
-        break;
-      case "follower":
-        results.follower = await sendNewFollowerEmail(
-          TEST_EMAIL,
-          "Lisa Gitaar",
-          "lisa-gitaar"
         );
         break;
       default:

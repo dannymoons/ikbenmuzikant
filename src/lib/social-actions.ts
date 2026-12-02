@@ -3,7 +3,7 @@
 import { getPayload } from "payload";
 import config from "@payload-config";
 import { getCurrentUser } from "./auth-actions";
-import { sendContactMessageEmail, sendNewFollowerEmail } from "./resend";
+import { sendContactMessageEmail } from "./resend";
 
 export type ActionResult = {
   success: boolean;
@@ -14,88 +14,6 @@ const MESSAGES_PER_HOUR = 10;
 
 async function getPayloadInstance() {
   return getPayload({ config });
-}
-
-/**
- * Follow a profile. If already following, unfollow instead (toggle).
- */
-export async function toggleFollow(profileId: string): Promise<ActionResult> {
-  const user = await getCurrentUser();
-  if (!user) return { success: false, error: "Je moet ingelogd zijn." };
-
-  const payload = await getPayloadInstance();
-
-  const existing = await payload.find({
-    collection: "follows",
-    where: {
-      and: [
-        { follower: { equals: user.id } },
-        { following: { equals: profileId } },
-      ],
-    },
-    limit: 1,
-  });
-
-  if (existing.docs.length > 0) {
-    await payload.delete({
-      collection: "follows",
-      id: existing.docs[0].id,
-    });
-    return { success: true };
-  }
-
-  await payload.create({
-    collection: "follows",
-    data: {
-      follower: user.id,
-      following: profileId,
-    },
-  });
-
-  // Notify the profile owner about the new follower (non-blocking)
-  try {
-    const profile = await payload.findByID({
-      collection: "profiles",
-      id: profileId,
-      depth: 1,
-    });
-    const owner = profile?.owner as { email?: string } | undefined;
-    const followerProfile = user.profile as { slug?: string } | undefined;
-    if (owner?.email && followerProfile?.slug) {
-      sendNewFollowerEmail(
-        owner.email,
-        user.name ?? "Iemand",
-        followerProfile.slug
-      ).catch(() => {});
-    }
-  } catch {
-    // Non-critical, don't fail the action
-  }
-
-  return { success: true };
-}
-
-/**
- * Check if current user follows a profile.
- */
-export async function isFollowing(profileId: string): Promise<boolean> {
-  const user = await getCurrentUser();
-  if (!user) return false;
-
-  const payload = await getPayloadInstance();
-
-  const result = await payload.find({
-    collection: "follows",
-    where: {
-      and: [
-        { follower: { equals: user.id } },
-        { following: { equals: profileId } },
-      ],
-    },
-    limit: 1,
-  });
-
-  return result.docs.length > 0;
 }
 
 /**

@@ -55,7 +55,7 @@ DATABASE_URI="mongodb://localhost:27027/ikbenmuzikant-test?replicaSet=rs0" pnpm 
 ## Security notes
 
 - Users are private (`read: isAdminOrSelf`). Profiles are public.
-- Ownership fields (`follower`, `sender`, `author`, media `owner`) are set from
+- Ownership fields (`sender`, `author`, media `owner`) are set from
   the session on create; members cannot set them for someone else.
 - Login lockout: 5 attempts, 10 minutes (Payload). Messages: 10 per member per hour.
 - Configure Vercel Firewall rate limits on `/inloggen`, `/aanmelden`,

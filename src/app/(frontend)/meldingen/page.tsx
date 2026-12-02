@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bell, UserPlus, Mail } from "lucide-react";
+import { Bell, Mail } from "lucide-react";
 
 import { getCurrentUser } from "@/lib/auth-actions";
 
@@ -9,7 +9,6 @@ export const metadata: Metadata = { title: "Meldingen" };
 
 type FeedItem = {
   id: string;
-  kind: "follow" | "message";
   createdAt: string;
   actorName: string;
   actorSlug?: string;
@@ -55,50 +54,24 @@ export default async function MeldingenPage() {
     const config = (await import("@payload-config")).default;
     const payload = await getPayload({ config });
 
-    const [follows, messages] = await Promise.all([
-      payload.find({
-        collection: "follows",
-        where: { following: { equals: profileId } },
-        depth: 2,
-        limit: 50,
-        sort: "-createdAt",
-      }),
-      payload.find({
-        collection: "messages",
-        where: { recipient: { equals: profileId } },
-        depth: 2,
-        limit: 50,
-        sort: "-createdAt",
-      }),
-    ]);
-
-    const followItems: FeedItem[] = follows.docs.map((doc) => {
-      const actor = actorFrom(doc.follower);
-      return {
-        id: `follow-${doc.id}`,
-        kind: "follow",
-        createdAt: (doc.createdAt as string) ?? new Date().toISOString(),
-        actorName: actor.name,
-        actorSlug: actor.slug,
-      };
+    const messages = await payload.find({
+      collection: "messages",
+      where: { recipient: { equals: profileId } },
+      depth: 2,
+      limit: 50,
+      sort: "-createdAt",
     });
 
-    const messageItems: FeedItem[] = messages.docs.map((doc) => {
+    items = messages.docs.map((doc) => {
       const actor = actorFrom(doc.sender);
       return {
         id: `message-${doc.id}`,
-        kind: "message",
         createdAt: (doc.createdAt as string) ?? new Date().toISOString(),
         actorName: actor.name,
         actorSlug: actor.slug,
         subject: (doc.subject as string) ?? "",
       };
     });
-
-    items = [...followItems, ...messageItems].sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
   }
 
   return (
@@ -111,7 +84,7 @@ export default async function MeldingenPage() {
           <div>
             <h1 className="font-display text-2xl font-bold">Meldingen</h1>
             <p className="text-sm text-[var(--studio-muted)]">
-              Nieuwe volgers en berichten.
+              Berichten van andere leden.
             </p>
           </div>
         </div>
@@ -138,36 +111,24 @@ export default async function MeldingenPage() {
 }
 
 function NotificationRow({ item }: { item: FeedItem }) {
-  const isFollow = item.kind === "follow";
-  const Icon = isFollow ? UserPlus : Mail;
 
   const body = (
     <div className="flex items-start gap-3 rounded-xl border border-[var(--studio-border)] bg-[var(--studio-surface)] px-4 py-3 transition-colors hover:border-primary/40 hover:bg-[var(--studio-surface-hover)]">
       <div
-        className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full ${
-          isFollow
-            ? "bg-primary/10 text-primary"
-            : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-        }`}
+        className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
       >
-        <Icon className="size-4" />
+        <Mail className="size-4" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-sm">
           <span className="font-medium">{item.actorName}</span>{" "}
-          {isFollow ? (
-            "volgt je nu."
-          ) : (
+          stuurde je een bericht
+          {item.subject ? (
             <>
-              stuurde je een bericht
-              {item.subject ? (
-                <>
-                  : <span className="text-[var(--studio-subtle)]">{item.subject}</span>
-                </>
-              ) : (
-                "."
-              )}
+              : <span className="text-[var(--studio-subtle)]">{item.subject}</span>
             </>
+          ) : (
+            "."
           )}
         </p>
         <p className="mt-0.5 text-xs text-[var(--studio-muted)]">

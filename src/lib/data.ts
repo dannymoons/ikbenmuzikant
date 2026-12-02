@@ -20,7 +20,8 @@ export type Member = {
   country: "NL" | "BE";
   instruments: string[];
   genres: string[];
-  experienceYears: number;
+  /** Null when the member did not fill it in. */
+  experienceYears: number | null;
   isPro: boolean;
   available: boolean;
   tagline: string;
@@ -75,7 +76,8 @@ export function initials(name: string): string {
     .toUpperCase();
 }
 
-export function experienceLabel(years: number): string {
+export function experienceLabel(years: number | null): string | null {
+  if (years == null) return null;
   if (years <= 2) return "Beginner";
   if (years <= 5) return "Gevorderd";
   if (years <= 10) return "Ervaren";

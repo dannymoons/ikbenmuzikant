@@ -239,6 +239,10 @@ export interface Profile {
     | null;
   owner?: (string | null) | User;
   isPro?: boolean | null;
+  /**
+   * Automatisch: een foto, of een instrument en een plaats.
+   */
+  listed?: boolean | null;
   available?: boolean | null;
   /**
    * Tailwind achtergrondkleur-class voor de fallback-visuals, bijv. bg-[#fe6f61].
@@ -570,6 +574,7 @@ export interface ProfilesSelect<T extends boolean = true> {
       };
   owner?: T;
   isPro?: T;
+  listed?: T;
   available?: T;
   accent?: T;
   meta?:

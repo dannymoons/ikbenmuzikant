@@ -109,14 +109,15 @@ export function MembersDirectory({
       if (filters.onlyAvailable && !m.available) return false;
       if (filters.experience !== ALL) {
         const opt = EXPERIENCE_OPTIONS.find((o) => o.value === filters.experience);
-        if (opt && (m.experienceYears < opt.min || m.experienceYears > opt.max))
+        const years = m.experienceYears;
+        if (opt && (years == null || years < opt.min || years > opt.max))
           return false;
       }
       return true;
     });
 
     list = [...list].sort((a, b) => {
-      if (sort === "experience") return b.experienceYears - a.experienceYears;
+      if (sort === "experience") return (b.experienceYears ?? -1) - (a.experienceYears ?? -1);
       if (sort === "popular") return b.friendsCount - a.friendsCount;
       if (sort === "name") return a.name.localeCompare(b.name);
       return b.joinedAt.localeCompare(a.joinedAt);

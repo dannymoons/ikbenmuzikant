@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import {
   MapPin,
   BadgeCheck,
@@ -11,21 +10,26 @@ import {
   ExternalLink,
   Clock,
   CheckCircle2,
-  Pencil,
 } from "lucide-react";
 
 import { initials, experienceLabel, placeLabel } from "@/lib/data";
 import { getProfileBySlug } from "@/lib/profiles";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/site";
-import { getCurrentUser } from "@/lib/auth-actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ProfileActions } from "./profile-actions";
+import { ViewerActions } from "./viewer-actions";
+
+// Prerendered on first visit, then served from cache. Profile edits revalidate
+// the page (see the Profiles collection hooks); the hour is a safety net.
+export const revalidate = 3600;
+
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({
   params,
@@ -50,8 +54,6 @@ export default async function ProfilePage({
   const member = await getProfileBySlug(slug);
   if (!member) notFound();
 
-  const user = await getCurrentUser();
-  const isOwner = Boolean(user && user.id === member.ownerId);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -146,15 +148,7 @@ export default async function ProfilePage({
             </p>
           </div>
 
-          {isOwner ? (
-            <Button asChild>
-              <Link href="/profiel/bewerken">
-                <Pencil className="size-4" /> Bewerk profiel
-              </Link>
-            </Button>
-          ) : (
-            <ProfileActions profileId={member.id} profileName={member.name} />
-          )}
+          <ViewerActions ownerId={member.ownerId} profileId={member.id} profileName={member.name} />
         </div>
 
         {/* Body */}

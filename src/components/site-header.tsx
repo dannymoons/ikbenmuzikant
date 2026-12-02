@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 import { mainNav } from "@/lib/site";
 import { logout } from "@/lib/auth-actions";
+import { useViewer } from "@/components/use-viewer";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 import { ModeToggle } from "@/components/mode-toggle";
@@ -33,9 +34,10 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-export function SiteHeader({ user }: { user?: { name?: string } | null }) {
+export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
+  const user = useViewer();
   const isLoggedIn = !!user;
 
   return (

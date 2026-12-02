@@ -1,11 +1,13 @@
 // Server-side read model for public profiles. One mapping from Payload docs to
 // the `Member` shape the UI uses, so pages never keep their own copy.
+import { unstable_cache } from "next/cache";
 import { getPayload, type Where } from "payload";
 import config from "@payload-config";
 
 import type { Media, Profile } from "@/payload-types";
 import type { Member } from "./data";
 import { lexicalToText } from "./rich-text";
+import { CACHE_TAGS } from "./revalidate";
 
 // A fixed date (not "2 uur geleden") so cached pages never show stale relative times.
 const DATE = new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "short", year: "numeric" });
@@ -96,7 +98,7 @@ export async function getProfileBySlug(slug: string): Promise<PublicMember | nul
  * Profiles for lists and cards. Long text is dropped so the directory, which
  * filters in the browser, does not ship every bio.
  */
-export async function listProfiles(limit = 500): Promise<Member[]> {
+async function queryProfiles(limit: number): Promise<Member[]> {
   const payload = await getPayload({ config });
   const { docs } = await payload.find({
     collection: "profiles",
@@ -114,7 +116,7 @@ export async function listProfiles(limit = 500): Promise<Member[]> {
   }));
 }
 
-export async function getSiteStats() {
+async function querySiteStats() {
   const payload = await getPayload({ config });
   const [members, genres, ads, cities] = await Promise.all([
     payload.count({ collection: "profiles", where: PUBLIC_PROFILES }),
@@ -129,3 +131,15 @@ export async function getSiteStats() {
     cities: cities.values.filter((v) => v.city).length,
   };
 }
+
+/** Cached until a profile changes (tag) or for an hour at most. */
+export const listProfiles = unstable_cache(
+  (limit: number = 500) => queryProfiles(limit),
+  ["list-profiles"],
+  { tags: [CACHE_TAGS.profiles], revalidate: 3600 }
+);
+
+export const getSiteStats = unstable_cache(querySiteStats, ["site-stats"], {
+  tags: [CACHE_TAGS.profiles, CACHE_TAGS.ads],
+  revalidate: 3600,
+});

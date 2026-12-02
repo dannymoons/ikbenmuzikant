@@ -13,6 +13,7 @@ import config from "@payload-config";
 
 import { accessTests } from "./access";
 import { accountTests } from "./accounts";
+import { profileTests } from "./profiles";
 import type { TestContext } from "./helpers";
 
 const dbName = (process.env.DATABASE_URI ?? "").split("?")[0].split("/").pop() ?? "";
@@ -26,7 +27,7 @@ for (const collection of Object.keys(payload.collections)) {
 }
 
 const ctx: TestContext = { payload };
-const suites = [accessTests, accountTests];
+const suites = [accessTests, accountTests, profileTests];
 
 let failed = 0;
 let passed = 0;

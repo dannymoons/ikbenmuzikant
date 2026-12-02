@@ -1,13 +1,12 @@
 // Server-side read model for public profiles. One mapping from Payload docs to
 // the `Member` shape the UI uses, so pages never keep their own copy.
-import { unstable_cache } from "next/cache";
 import { getPayload, type Where } from "payload";
 import config from "@payload-config";
 
 import type { Media, Profile } from "@/payload-types";
 import type { Member } from "./data";
 import { lexicalToText } from "./rich-text";
-import { CACHE_TAGS } from "./revalidate";
+import { CACHE_TAGS, cached } from "./revalidate";
 
 // A fixed date (not "2 uur geleden") so cached pages never show stale relative times.
 const DATE = new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "short", year: "numeric" });
@@ -42,7 +41,7 @@ export function mediaUrl(
   return (size && ref.sizes?.[size]?.url) || ref.url || undefined;
 }
 
-export type PublicMember = Member & { ownerId: string };
+export type PublicMember = Member & { ownerId: string; listed: boolean };
 
 export function toMember(doc: Profile): Member {
   const region = typeof doc.region === "object" ? doc.region?.name ?? "" : "";
@@ -59,7 +58,7 @@ export function toMember(doc: Profile): Member {
     instruments: names(doc.instruments),
     genres: names(doc.genres),
     skills: names(doc.skills),
-    experienceYears: doc.experienceYears ?? 0,
+    experienceYears: doc.experienceYears ?? null,
     isPro: doc.isPro ?? false,
     available: doc.available ?? false,
     tagline: doc.tagline ?? "",
@@ -80,6 +79,9 @@ export function toMember(doc: Profile): Member {
 /** What a visitor may see in lists. Extend here (e.g. inactive members) once. */
 export const PUBLIC_PROFILES: Where = { slug: { exists: true } };
 
+/** Profiles shown in lists, counts and the sitemap (see `listed` on Profiles). */
+export const LISTED_PROFILES: Where = { and: [PUBLIC_PROFILES, { listed: { equals: true } }] };
+
 export async function getProfileBySlug(slug: string): Promise<PublicMember | null> {
   const payload = await getPayload({ config });
   const { docs } = await payload.find({
@@ -91,7 +93,7 @@ export async function getProfileBySlug(slug: string): Promise<PublicMember | nul
   const doc = docs[0];
   if (!doc) return null;
   const ownerId = typeof doc.owner === "object" ? doc.owner?.id ?? "" : doc.owner ?? "";
-  return { ...toMember(doc), ownerId };
+  return { ...toMember(doc), ownerId, listed: doc.listed ?? false };
 }
 
 /**
@@ -102,7 +104,7 @@ async function queryProfiles(limit: number): Promise<Member[]> {
   const payload = await getPayload({ config });
   const { docs } = await payload.find({
     collection: "profiles",
-    where: PUBLIC_PROFILES,
+    where: LISTED_PROFILES,
     depth: 1,
     limit,
     sort: "-createdAt",
@@ -119,10 +121,10 @@ async function queryProfiles(limit: number): Promise<Member[]> {
 async function querySiteStats() {
   const payload = await getPayload({ config });
   const [members, genres, ads, cities] = await Promise.all([
-    payload.count({ collection: "profiles", where: PUBLIC_PROFILES }),
+    payload.count({ collection: "profiles", where: LISTED_PROFILES }),
     payload.count({ collection: "genres" }),
     payload.count({ collection: "ads", where: { active: { equals: true } } }),
-    payload.findDistinct({ collection: "profiles", field: "city", limit: 1000 }),
+    payload.findDistinct({ collection: "profiles", field: "city", where: LISTED_PROFILES, limit: 1000 }),
   ]);
   return {
     members: members.totalDocs,
@@ -133,13 +135,12 @@ async function querySiteStats() {
 }
 
 /** Cached until a profile changes (tag) or for an hour at most. */
-export const listProfiles = unstable_cache(
-  (limit: number = 500) => queryProfiles(limit),
-  ["list-profiles"],
-  { tags: [CACHE_TAGS.profiles], revalidate: 3600 }
-);
+export const listProfiles = cached((limit: number = 500) => queryProfiles(limit), "list-profiles", {
+  tags: [CACHE_TAGS.profiles],
+  revalidate: 3600,
+});
 
-export const getSiteStats = unstable_cache(querySiteStats, ["site-stats"], {
+export const getSiteStats = cached(querySiteStats, "site-stats", {
   tags: [CACHE_TAGS.profiles, CACHE_TAGS.ads],
   revalidate: 3600,
 });

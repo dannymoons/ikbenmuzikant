@@ -40,8 +40,10 @@ export async function generateMetadata({
   const member = await getProfileBySlug(slug);
   if (!member) return { title: "Profiel niet gevonden" };
   return {
-    title: `${member.name} — ${member.instruments.join(", ")}`,
+    title: member.instruments.length ? `${member.name} — ${member.instruments.join(", ")}` : member.name,
     description: member.tagline,
+    // Empty profiles stay reachable by link but out of search engines.
+    robots: member.listed ? undefined : { index: false },
   };
 }
 
@@ -294,10 +296,14 @@ export default async function ProfilePage({
                   {member.type === "band" ? "Band / groep" : "Individuele muzikant"}
                 </Detail>
                 <Separator className="bg-[var(--studio-border)]" />
-                <Detail label="Ervaring">
-                  {experienceLabel(member.experienceYears)} · {member.experienceYears} jaar
-                </Detail>
-                <Separator className="bg-[var(--studio-border)]" />
+                {member.experienceYears != null && (
+                  <>
+                    <Detail label="Ervaring">
+                      {experienceLabel(member.experienceYears)} · {member.experienceYears} jaar
+                    </Detail>
+                    <Separator className="bg-[var(--studio-border)]" />
+                  </>
+                )}
                 <Detail label="Regio">{member.region}</Detail>
                 <Separator className="bg-[var(--studio-border)]" />
                 <Detail label="Land">

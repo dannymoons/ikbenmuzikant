@@ -1,10 +1,27 @@
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig } from "payload";
+import type {
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  CollectionBeforeChangeHook,
+  CollectionConfig,
+} from "payload";
 
 import { anyone, isAdmin, adminOrUserIn, isAdminFieldLevel } from "@/access";
 import { CACHE_TAGS, revalidate } from "@/lib/revalidate";
 import { slugify } from "./taxonomies";
 
 const adminOnlyWrite = { create: isAdminFieldLevel, update: isAdminFieldLevel };
+
+/**
+ * Only profiles with something to show appear in /leden, the homepage and the
+ * sitemap: a photo, or an instrument plus a place. Stored as a flag so lists
+ * stay one indexed query (an empty hasMany list still counts as `exists`).
+ */
+const setListed: CollectionBeforeChangeHook = ({ data, originalDoc }) => {
+  const doc = { ...originalDoc, ...data };
+  const hasInstrument = Array.isArray(doc.instruments) && doc.instruments.length > 0;
+  data.listed = Boolean(doc.avatar) || (hasInstrument && Boolean(doc.city || doc.region));
+  return data;
+};
 
 const revalidateProfile: CollectionAfterChangeHook & CollectionAfterDeleteHook = ({ doc }) => {
   revalidate({ tags: [CACHE_TAGS.profiles], paths: ["/", `/leden/${doc.slug}`] });
@@ -27,6 +44,7 @@ export const Profiles: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
+    beforeChange: [setListed],
     afterChange: [revalidateProfile],
     afterDelete: [revalidateProfile],
   },
@@ -227,6 +245,17 @@ export const Profiles: CollectionConfig = {
       label: "Pro-profiel",
       access: adminOnlyWrite,
       admin: { position: "sidebar" },
+    },
+    {
+      name: "listed",
+      type: "checkbox",
+      index: true,
+      label: "Zichtbaar in ledenlijst",
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+        description: "Automatisch: een foto, of een instrument en een plaats.",
+      },
     },
     {
       name: "available",

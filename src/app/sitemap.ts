@@ -5,7 +5,7 @@ import config from "@payload-config";
 import { siteConfig } from "@/lib/site";
 import { BLOG } from "@/lib/content";
 import { liveAds } from "@/lib/ads";
-import { PUBLIC_PROFILES } from "@/lib/profiles";
+import { LISTED_PROFILES } from "@/lib/profiles";
 
 const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || siteConfig.url;
 
@@ -17,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [profiles, ads] = await Promise.all([
     payload.find({
       collection: "profiles",
-      where: PUBLIC_PROFILES,
+      where: LISTED_PROFILES,
       select: { slug: true, updatedAt: true },
       depth: 0,
       pagination: false,
